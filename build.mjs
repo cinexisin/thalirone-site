@@ -24,6 +24,7 @@ import {
   DESIGN,
   SHOP,
   PAYMENT,
+  PREMIUM,
 } from "./src/config.mjs";
 import { paymentPage } from "./src/payment-page.mjs";
 import { configurationReady } from "./src/assets/payment.mjs";
@@ -107,7 +108,7 @@ function mobileAction(current, path) {
     ].includes(path)
   )
     return `<aside class="mobile-action" aria-label="${esc(UI.contact)}">${waBtn(WA_GENERAL, UI.whatsapp)}<a class="mobile-secondary" href="mailto:${esc(SITE.email)}">${esc(BUSINESS_INFO.emailSupport)} ${ICONS.arrow}</a></aside>`;
-  if (!current)
+  if (!current || current === "services" || current === "about")
     return `<aside class="mobile-action" aria-label="${esc(UI.contact)}">${waBtn(WA_GENERAL, UI.whatsapp)}<a class="mobile-secondary" href="${esc(wa(DESIGN.projectMessage))}" target="_blank" rel="noopener">${esc(DESIGN.projectShort)} ${ICONS.arrow}</a></aside>`;
   const c = CATEGORIES.find((c) => c.slug === current) || CATEGORIES[0];
   return `<aside class="mobile-action" aria-label="${esc(UI.contact)}">${waBtn(WA_GENERAL, UI.whatsapp)}<a class="mobile-secondary" href="${esc(wa(c.cta.wa))}" target="_blank" rel="noopener">${esc(c.cta.shortLabel || c.cta.label)} ${ICONS.arrow}</a></aside>`;
@@ -213,17 +214,30 @@ async function ekaniPricing() {
 }
 
 // ---------- layout ----------
-function layout({ path, title, description, body, current }) {
-  const full =
-    path === "/"
-      ? `${SITE.name}: ${COPY.homeMetaSuffix}`
-      : `${title} · ${SITE.name}`;
-  const nav =
-    CATEGORIES.map(
-      (c) =>
-        `<a href="${catUrl(c)}"${current === c.slug ? ' aria-current="page"' : ""}>${esc(c.name)}</a>`,
-    ).join("") +
-    `<a href="/contact/"${current === "contact" ? ' aria-current="page"' : ""}>${esc(COPY.contact)}</a>`;
+function layout({ path, title, description, body, current, fullTitle, faq }) {
+  const full = fullTitle || `${title} · ${SITE.name}`;
+  // Services is one entry: the overview page, with the four service pages beneath it.
+  const inServices =
+    current === "services" || CATEGORIES.some((c) => c.slug === current);
+  const serviceLinks = CATEGORIES.map(
+    (c) =>
+      `<a href="${catUrl(c)}"${current === c.slug ? ' aria-current="page"' : ""}>${esc(c.name)}</a>`,
+  ).join("");
+  const here = (key) => (current === key ? ' aria-current="page"' : "");
+  const tail = `<a href="/about/"${here("about")}>${esc(PREMIUM.nav.about)}</a><a href="/contact/"${here("contact")}>${esc(COPY.contact)}</a>`;
+  const nav = `<div class="nav-group"><a class="nav-parent" href="/services/"${current === "services" ? ' aria-current="page"' : inServices ? ' aria-current="true"' : ""}>${esc(PREMIUM.nav.services)}<span class="nav-caret" aria-hidden="true"></span></a><div class="nav-sub">${serviceLinks}<a class="nav-sub-all" href="/services/">${esc(PREMIUM.nav.servicesAll)} ${ICONS.arrow}</a></div></div>${tail}`;
+  const mobileNav = `<a href="/services/"${here("services")}>${esc(PREMIUM.nav.servicesAll)}</a><div class="menu-sub">${serviceLinks}</div>${tail}`;
+  const faqLd = faq?.length
+    ? `\n<script type="application/ld+json">${JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faq.map(([q, a]) => ({
+          "@type": "Question",
+          name: q,
+          acceptedAnswer: { "@type": "Answer", text: a },
+        })),
+      }).replace(/</g, "\\u003c")}</script>`
+    : "";
   const ld = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
@@ -304,7 +318,7 @@ function layout({ path, title, description, body, current }) {
 <link rel="preload" href="/assets/fonts/nunito-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/styles.css?v=${VERSION}">
 ${path === "/shop/" ? `<link rel="stylesheet" href="/assets/shop.css?v=${SHOP_VERSION}">` : ""}${path === "/payment-validation/" ? `<link rel="stylesheet" href="/assets/payment.css?v=${PAYMENT_VERSION}">` : ""}
-<script type="application/ld+json">${JSON.stringify(ld)}</script>
+<script type="application/ld+json">${JSON.stringify(ld)}</script>${faqLd}
 </head>
 <body class="${path === "/" ? "home-page" : current || "utility-page"}">
 <a class="skip" href="#main">${esc(COPY.skip)}</a>
@@ -313,7 +327,7 @@ ${topbar()}
   <div class="wrap">
     <a class="brand" href="/" aria-label="${esc(SITE.name)} home">${logo()}</a>
     <nav class="nav" aria-label="${esc(UI.mainNav)}">${nav}${waBtn(WA_GENERAL, UI.whatsapp, "sm head-cta")}</nav>
-    <details class="menu"><summary aria-controls="mobile-panel" data-open-label="${esc(UI.menu)}" data-close-label="${esc(UI.closeMenu)}"><span>${esc(UI.menu)}</span><span class="menu-icon" aria-hidden="true"></span></summary><nav id="mobile-panel" class="menu-panel" aria-label="${esc(UI.mobileNav)}">${nav}${waBtn(WA_GENERAL, UI.whatsapp)}<div class="menu-contact">${contactLinks().call}${contactLinks().email}</div></nav></details>
+    <details class="menu"><summary aria-controls="mobile-panel" data-open-label="${esc(UI.menu)}" data-close-label="${esc(UI.closeMenu)}"><span>${esc(UI.menu)}</span><span class="menu-icon" aria-hidden="true"></span></summary><nav id="mobile-panel" class="menu-panel" aria-label="${esc(UI.mobileNav)}">${mobileNav}${waBtn(WA_GENERAL, UI.whatsapp)}<div class="menu-contact">${contactLinks().call}${contactLinks().email}</div></nav></details>
   </div>
 </header>
 <main id="main" tabindex="-1">
@@ -328,7 +342,7 @@ ${body}
         <ul class="social" aria-label="${esc(DESIGN.follow)}">${SITE.social.map(([n, u]) => `<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join("")}</ul>
       </div>
       <div><h2>${esc(COPY.whatWeDo)}</h2><ul>${CATEGORIES.map((c) => `<li><a href="${catUrl(c)}">${esc(c.name)}</a></li>`).join("")}</ul></div>
-      <div><h2>${esc(DESIGN.company)}</h2><ul><li><a href="/shop/"${path === "/shop/" ? ' aria-current="page"' : ""}>${esc(SHOP.nav)}</a></li><li><a href="/about/">${esc(BUSINESS_INFO.about)}</a></li><li><a href="/contact/">${esc(COPY.contact)}</a></li></ul></div>
+      <div><h2>${esc(DESIGN.company)}</h2><ul><li><a href="/services/"${path === "/services/" ? ' aria-current="page"' : ""}>${esc(PREMIUM.services.title)}</a></li><li><a href="/shop/"${path === "/shop/" ? ' aria-current="page"' : ""}>${esc(SHOP.nav)}</a></li><li><a href="/about/">${esc(BUSINESS_INFO.about)}</a></li><li><a href="/contact/">${esc(COPY.contact)}</a></li></ul></div>
       <div class="foot-contact"><h2>${esc(COPY.talk)}</h2><ul>
         <li>${contactLinks().whatsapp}</li>
         <li>${contactLinks().call}</li>
@@ -388,7 +402,7 @@ function reachBand(preselect) {
   </div>
 </section>`;
 }
-function uspBlock(u, { compact = false, link = null } = {}) {
+function uspBlock(u, { compact = false, link = null, eyebrow = null } = {}) {
   if (!u) return "";
   const chat = compact
     ? `<div class="usp-proof"><ul class="ticks">${u.points.map((x) => `<li>${ICONS.check}<span>${esc(x)}</span></li>`).join("")}</ul></div>`
@@ -405,7 +419,7 @@ function uspBlock(u, { compact = false, link = null } = {}) {
     .join("");
   return `<section class="band usp" id="chat-control" aria-labelledby="usp-h"><div class="wrap">
   <div class="usp-top">
-    <div class="copy"><span class="eyebrow">${esc(u.eyebrow)}</span><h2 id="usp-h">${esc(compact ? u.groupsTitle : u.title)}</h2><p class="lede">${esc(u.lede)}</p>
+    <div class="copy"><span class="eyebrow">${esc(eyebrow || u.eyebrow)}</span><h2 id="usp-h">${esc(compact ? u.groupsTitle : u.title)}</h2><p class="lede">${esc(u.lede)}</p>
       ${compact ? "" : `<ul class="ticks">${u.points.map((x) => `<li>${ICONS.check}<span>${esc(x)}</span></li>`).join("")}</ul>`}
       ${link ? `<a class="link-arrow" href="${link[0]}">${esc(link[1])} ${ICONS.arrow}</a>` : ""}
     </div>
@@ -420,29 +434,152 @@ function uspBlock(u, { compact = false, link = null } = {}) {
 const faqBlock = (items) =>
   `<div class="faq">${items.map(([q, a]) => `<details><summary>${esc(q)}</summary><div class="faq-answer"><p>${esc(a)}</p></div></details>`).join("")}</div>`;
 
+// Approved FAQ answers, looked up by [category slug, index]. The third value names the service
+// the question is about, shown as a small tag where questions from several services are mixed.
+const faqRefs = (refs) =>
+  refs.map(([slug, i]) => {
+    const c = CATEGORIES.find((x) => x.slug === slug);
+    const [q, a] = c.page.faq[i];
+    return [q, a, c.name];
+  });
+const faqTagged = (items) =>
+  `<div class="faq faq-tagged">${items.map(([q, a, tag]) => `<details><summary><span class="faq-q"><span class="faq-tag">${esc(tag)}</span>${esc(q)}</span></summary><div class="faq-answer"><p>${esc(a)}</p></div></details>`).join("")}</div>`;
+const stepsList = (steps, cls = "") =>
+  `<ol class="steps${cls ? " " + cls : ""}">${steps.map(([h, t]) => `<li><h3>${esc(h)}</h3><p>${esc(t)}</p></li>`).join("")}</ol>`;
+
+function trustStrip() {
+  const t = PREMIUM.home;
+  return `<section class="trust-strip" aria-label="${esc(t.trustLabel)}"><div class="wrap"><ul>${t.trust.map(([ic, h, d]) => `<li>${ICONS[ic] || ICONS.check}<div><strong>${esc(h)}</strong><span>${esc(d)}</span></div></li>`).join("")}</ul></div></section>`;
+}
+
+// Real customer words only: renders nothing while the list in config is empty.
+function testimonialsBlock() {
+  const t = PREMIUM.home.testimonials;
+  if (!t.items.length) return "";
+  return `<section class="band voices" aria-labelledby="voices-h"><div class="wrap"><div class="sec-head"><span class="eyebrow">${esc(t.eyebrow)}</span><h2 id="voices-h">${esc(t.title)}</h2></div><div class="voices-grid">${t.items.map((v) => `<figure class="voice"><blockquote><p>${esc(v.quote)}</p></blockquote><figcaption><strong>${esc(v.name)}</strong><span>${esc([v.project, v.place].filter(Boolean).join(" · "))}</span></figcaption></figure>`).join("")}</div></div></section>`;
+}
+
 // ---------- pages ----------
+// Home follows the eight-step brief: one headline and one button, a strip of facts, three
+// benefits (chat control, measured cinema, how a project is delivered), proof, a short story,
+// the questions people ask first, then the enquiry form.
 function home() {
+  const h = PREMIUM.home;
   const sh =
     CATEGORIES.find((c) => c.slug === "smart-home-cinema") || CATEGORIES[0];
+  const revival = CATEGORIES.find((c) => c.slug === "cinema-revival");
   const commercial = CATEGORIES.find((c) => c.slug === "commercial-audio");
-  const cards = CATEGORIES.map(
-    (c, i) => `<article class="service-card">
-    <div class="service-card-art">${serviceArt(c, { compact: true })}</div>
-    <div class="service-card-body"><div class="service-card-meta"><span class="eyebrow">${esc(c.label)}</span><span class="service-number" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span></div><h3><a href="${catUrl(c)}">${esc(c.name)}</a></h3>
-    <p class="service-pitch">${esc(c.card.pitch)}</p><ul class="service-points">${c.card.bullets.map((x) => `<li>${ICONS.check}<span>${esc(x)}</span></li>`).join("")}</ul>
-    <div class="service-actions"><a class="link-arrow" href="${catUrl(c)}">${esc(UI.explore)} ${esc(c.name)} ${ICONS.arrow}</a>${waBtn(c.cta.wa, c.cta.label, "ghost sm")}</div></div>
-  </article>`,
-  ).join("");
+  const cin = sh.page.cinema;
+  const d = h.delivery;
+  const revivalFrom = Math.min(
+    ...SHOP.services
+      .filter((s) => s.priceInr !== null && s.href.startsWith("/cinema-revival/"))
+      .map((s) => s.priceInr),
+  );
   return `<section class="home-intro hero">
-    <div class="wrap"><div class="home-heading"><span class="eyebrow">${esc(UI.heroEyebrow)}</span><h1>${esc(UI.heroTitle[0])}<br><span>${esc(UI.heroTitle[1])}</span></h1></div><div class="home-intro-copy"><p class="lede">${esc(UI.heroLede)}</p><div class="btns">${waBtn(DESIGN.projectMessage, DESIGN.project)}<a class="link-arrow" href="#services">${esc(DESIGN.explore)} ${ICONS.arrow}</a></div><p class="location-note">${esc(DESIGN.location)}<span>${esc(SITE.serviceArea)}</span></p></div></div>
+    <div class="wrap"><div class="home-heading"><span class="eyebrow">${esc(h.eyebrow)}</span><h1>${esc(h.h1[0])} <br><span>${esc(h.h1[1])}</span></h1></div><div class="home-intro-copy"><p class="lede">${esc(h.lede)}</p><div class="btns">${waBtn(h.ctaMessage, h.cta)}</div><p class="cta-note">${esc(h.ctaNote)}</p></div></div>
   </section>
   <section class="experience wrap" aria-label="${esc(DESIGN.homeDemoIntro)}">${sh.page.usp ? heroDemo(sh.page.usp) : serviceArt(sh, { eager: true })}</section>
-  <nav class="service-strip" aria-label="${esc(DESIGN.services)}"><div class="wrap">${CATEGORIES.map((c, i) => `<a href="${catUrl(c)}"><span class="service-strip-number" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><span>${esc(c.name)}</span>${ICONS.arrow}</a>`).join("")}</div></nav>
-  ${commercial ? `<section class="band commercial-feature" aria-labelledby="commercial-h"><div class="wrap"><div class="commercial-lead"><span class="eyebrow">${esc(DESIGN.commercialEyebrow)}</span><h2 id="commercial-h">${esc(DESIGN.commercialTitle)}</h2><p class="lede">${esc(DESIGN.commercialBody)}</p><div class="btns">${waBtn(commercial.cta.wa, commercial.cta.label)}<a class="link-arrow" href="${catUrl(commercial)}">${esc(UI.explore)} ${esc(commercial.name)} ${ICONS.arrow}</a></div></div><div class="sector-panel"><h3 class="sector-title">${esc(DESIGN.sectors)}</h3><ul class="sector-tiles">${commercial.page.sectors.map(([h, d], i) => `<li>${ICONS[["office", "hospital", "campus", "stage", "rings", "hotel"][i]] || ICONS.plan}<div><h4>${esc(h)}</h4><p>${esc(d)}</p></div></li>`).join("")}</ul></div></div></section>` : ""}
-  <section class="band services-section" id="services" aria-labelledby="cats-h"><div class="wrap"><div class="sec-head editorial-head"><span class="eyebrow">${esc(COPY.whatWeDo)}</span><h2 id="cats-h">${esc(COPY.categoriesTitle)}</h2><p class="muted">${esc(UI.homeLede)}</p></div><div class="services-grid">${cards}</div></div></section>
-  ${sh.page.usp ? uspBlock(sh.page.usp, { compact: true, link: [catUrl(sh), UI.heroDetail] }) : ""}
-  <section class="band why-section" aria-labelledby="why-h"><div class="wrap"><div class="sec-head editorial-head"><span class="eyebrow">${esc(COPY.why)}</span><h2 id="why-h">${esc(COPY.whyTitle)}</h2></div><div class="why"><div>${ICONS.plan}<h3>${esc(COPY.why1)}</h3><p>${esc(COPY.why1Body)}</p></div><div>${ICONS.remote}<h3>${esc(COPY.why2)}</h3><p>${esc(COPY.why2Body)}</p></div><div>${ICONS.chat}<h3>${esc(COPY.why3)}</h3><p>${esc(COPY.why3Body)}</p></div></div></div></section>
-  ${brandsBlock(sh.page.brands)}${reachBand()}`;
+  ${trustStrip()}
+  <nav class="service-strip" id="services" aria-label="${esc(h.pathsLabel)}"><div class="wrap">${CATEGORIES.map((c, i) => `<a href="${catUrl(c)}"><span class="service-strip-number" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><span class="service-strip-name">${esc(c.name)}<small>${esc(c.label)}</small></span>${ICONS.arrow}</a>`).join("")}</div></nav>
+  ${sh.page.usp ? uspBlock(sh.page.usp, { compact: true, link: [catUrl(sh) + "#chat-control", UI.heroDetail], eyebrow: h.chatEyebrow }) : ""}
+  ${
+    cin
+      ? `<section class="band benefit-cinema" aria-labelledby="cin-h"><div class="wrap split">
+    <div class="cinema-art"><div class="scene-plate">${cinemaScene(undefined, { layout: "detail" })}</div></div>
+    <div class="copy"><span class="eyebrow">${esc(h.cinemaEyebrow)}</span><h2 id="cin-h">${esc(cin.title)}</h2><p class="muted">${esc(cin.body)}</p><ul class="ticks">${cin.points.map((x) => `<li>${ICONS.check}<span>${esc(x)}</span></li>`).join("")}</ul>
+      <div class="benefit-links"><a class="link-arrow" href="${catUrl(sh)}">${esc(h.cinemaExplore)} ${ICONS.arrow}</a>${cin.link ? `<a class="link-arrow" href="${cin.link[0]}">${esc(cin.link[1])} ${ICONS.arrow}</a>` : ""}${revival && Number.isFinite(revivalFrom) ? `<a class="link-arrow" href="/services/#${revival.slug}">${esc(h.revivalFrom)} ${inr(revivalFrom)} ${ICONS.arrow}</a>` : ""}</div>
+    </div>
+  </div></section>`
+      : ""
+  }
+  <section class="band cream benefit-delivery" aria-labelledby="del-h"><div class="wrap">
+    <div class="sec-head editorial-head"><span class="eyebrow">${esc(d.eyebrow)}</span><h2 id="del-h">${esc(d.title)}</h2><p class="muted">${esc(d.body)}</p></div>
+    ${stepsList(sh.page.process)}
+    <div class="delivery-foot">${commercial ? `<div class="spaces"><span class="eyebrow">${esc(d.spacesLabel)}</span><ul>${commercial.page.sectors.map(([n]) => `<li>${esc(n)}</li>`).join("")}</ul></div>` : ""}<div class="benefit-links">${commercial ? `<a class="link-arrow" href="${catUrl(commercial)}">${esc(UI.explore)} ${esc(commercial.name)} ${ICONS.arrow}</a>` : ""}<a class="link-arrow" href="/services/">${esc(d.pricesLink)} ${ICONS.arrow}</a></div></div>
+  </div></section>
+  ${testimonialsBlock()}
+  ${brandsBlock(sh.page.brands)}
+  <section class="band cream story" aria-labelledby="story-h"><div class="wrap story-grid">
+    <div class="story-copy"><span class="eyebrow">${esc(h.story.eyebrow)}</span><h2 id="story-h">${esc(h.story.title)}</h2>${h.story.body.map((x) => `<p>${esc(x)}</p>`).join("")}<a class="link-arrow" href="/about/">${esc(h.story.link)} ${ICONS.arrow}</a></div>
+    <dl class="story-facts">${[...h.story.facts, [COPY.hours, SITE.hours]].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+  </div></section>
+  <section class="band faq-section" id="faq" aria-labelledby="faq-h"><div class="wrap">
+    <div class="sec-head"><span class="eyebrow">${esc(COPY.questions)}</span><h2 id="faq-h">${esc(COPY.questionsTitle)}</h2><a class="link-arrow" href="/contact/#faq">${esc(h.faqMore)} ${ICONS.arrow}</a></div>
+    ${faqTagged(faqRefs(h.faq))}
+  </div></section>
+  ${reachBand()}`;
+}
+
+// One package or price card, used on the services page.
+function packageCard({ label, title, description, includes, price, unit, quoted, note, action }) {
+  return `<article class="pkg"><span class="eyebrow">${esc(label)}</span><h4>${esc(title)}</h4>${description ? `<p class="pkg-desc">${esc(description)}</p>` : ""}${includes?.length ? `<ul class="pkg-includes">${includes.map((x) => `<li>${ICONS.check}<span>${esc(x)}</span></li>`).join("")}</ul>` : ""}<div class="pkg-foot"><p class="pkg-price${quoted ? " pkg-price--quote" : ""}">${quoted ? esc(quoted) : `${price}${unit ? `<small>${esc(unit)}</small>` : ""}`}</p>${note ? `<p class="fine">${esc(note)}</p>` : ""}${action}</div></article>`;
+}
+
+// Services & prices: what each service includes, how it starts and how it is priced, with the
+// real packages and prices from the shop and the live EKANI feed. Ordering stays on /shop/.
+function servicesPage(pricing) {
+  const s = PREMIUM.services;
+  const blocks = CATEGORIES.map((c, i) => {
+    const src = s.sources[c.slug] || {};
+    const software = c.slug === "business-software";
+    const starts = software
+      ? s.softwareStart
+      : c.page.process?.[src.start]?.[1] || "";
+    const priced = software
+      ? `${s.softwarePriced} ${UI.moduleNote}`
+      : c.page.faq?.[src.priced]?.[1] || "";
+    const cards = [];
+    if (s.projects[c.slug]) {
+      const [label, title, description] = s.projects[c.slug];
+      cards.push(
+        packageCard({ label, title, description, quoted: s.quoted, note: SHOP.quoteNote, action: waBtn(c.cta.wa, c.cta.label) }),
+      );
+    }
+    for (const item of SHOP.services.filter((x) => x.href.startsWith(catUrl(c))))
+      cards.push(
+        packageCard({
+          label: item.label,
+          title: item.title,
+          description: item.description,
+          includes: item.includes,
+          price: item.priceInr === null ? "" : inr(item.priceInr),
+          unit: item.priceUnit,
+          quoted: item.priceInr === null ? s.quoted : "",
+          note: item.priceNote || SHOP.quoteNote,
+          action: waBtn(item.wa, item.priceInr === null ? SHOP.serviceCta : SHOP.bookingCta, "ghost"),
+        }),
+      );
+    if (software) {
+      cards.push(
+        packageCard({ label: UI.bundleNote, title: UI.bundleTitle, description: s.softwareBundle, price: `<span>${esc(UI.from)}</span> ${inr(pricing.bundleFrom)}`, unit: UI.month, action: waBtn(c.cta.wa, c.cta.label) }),
+        packageCard({ label: UI.moduleEyebrow, title: s.softwareModules, description: s.softwareModulesNote, price: `<span>${esc(UI.from)}</span> ${inr(pricing.moduleFrom)}`, unit: UI.month, action: `<a class="btn ghost" href="${catUrl(c)}#pricing">${esc(s.softwareAll)}</a>` }),
+      );
+    }
+    return `<section class="band svc-block${i % 2 ? " cream" : ""}" id="${esc(c.slug)}" aria-labelledby="svc-${esc(c.slug)}"><div class="wrap">
+    <div class="svc-head"><div><span class="eyebrow"><span class="svc-number" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>${esc(c.label)}</span><h2 id="svc-${esc(c.slug)}">${esc(c.name)}</h2><p class="lede">${esc(c.card.pitch)}</p></div><a class="link-arrow" href="${catUrl(c)}">${esc(s.explore)} ${ICONS.arrow}</a></div>
+    <div class="svc-body"><div class="svc-facts"><div><h3>${esc(s.whatYouGet)}</h3><ul class="ticks">${c.card.bullets.map((x) => `<li>${ICONS.check}<span>${esc(x)}</span></li>`).join("")}</ul></div><div><h3>${esc(s.howStarts)}</h3><p>${esc(starts)}</p></div><div><h3>${esc(s.howPriced)}</h3><p>${esc(priced)}</p></div></div>
+    <div class="pkg-grid">${cards.join("")}</div></div>
+    <p class="fine svc-tax">${esc(software ? SHOP.taxNote : SHOP.serviceTaxNote)}${software ? ` ${esc(UI.pricingSource)} <a href="${esc(c.page.pricingUrl)}" target="_blank" rel="noopener">${esc(UI.pricingSourceLabel)}</a>.` : ""}</p>
+  </div></section>`;
+  }).join("");
+  return `
+<section class="hero page-hero services-hero"><div class="wrap" style="grid-template-columns:1fr">
+  <div class="hero-copy"><span class="eyebrow">${esc(s.eyebrow)}</span><h1>${esc(s.h1)}</h1><p class="lede">${esc(s.lede)}</p></div>
+</div></section>
+<nav class="page-nav" aria-label="${esc(UI.pageNav)}"><div class="wrap">${CATEGORIES.map((c) => `<a href="#${esc(c.slug)}">${esc(c.name)}</a>`).join("")}<a class="page-nav-cta" href="${esc(wa(PREMIUM.home.ctaMessage))}" target="_blank" rel="noopener">${esc(PREMIUM.home.cta)} ${ICONS.arrow}</a></div></nav>
+${blocks}
+<section class="band process" id="ordering" aria-labelledby="order-h"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">${esc(s.orderEyebrow)}</span><h2 id="order-h">${esc(s.orderTitle)}</h2></div>
+  ${stepsList(SHOP.steps, "steps-3")}
+  <p class="muted order-note">${esc(SHOP.paymentNote)}</p>
+  <a class="link-arrow" href="/shop/#ordering">${esc(s.orderLink)} ${ICONS.arrow}</a>
+</div></section>
+<section class="band cream faq-section" id="faq" aria-labelledby="faq-h"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">${esc(COPY.questions)}</span><h2 id="faq-h">${esc(s.faqTitle)}</h2></div>
+  ${faqTagged(faqRefs(s.faq))}
+</div></section>
+${reachBand()}`;
 }
 
 function categoryPage(c, pricing) {
@@ -548,6 +685,14 @@ function contactPage() {
   <p class="ways-hours">${ICONS.clock}<span>${esc(SITE.hours)}</span></p>
 </div></section>
 ${reachBand()}
+<section class="band next-steps" aria-labelledby="next-h"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">${esc(PREMIUM.contact.nextEyebrow)}</span><h2 id="next-h">${esc(PREMIUM.contact.nextTitle)}</h2></div>
+  ${stepsList(PREMIUM.contact.next.map(([h, t], i) => [h, i === 1 ? `${t} ${SITE.hours}.` : t]), "steps-3")}
+</div></section>
+<section class="band cream faq-section" id="faq" aria-labelledby="faq-h"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">${esc(PREMIUM.contact.faqEyebrow)}</span><h2 id="faq-h">${esc(PREMIUM.contact.faqTitle)}</h2></div>
+  ${faqTagged(faqRefs(PREMIUM.contact.faq))}
+</div></section>
 <section class="band tight" aria-labelledby="payment-support"><div class="wrap prose">
   <span class="eyebrow">${esc(BUSINESS_INFO.policies)}</span>
   <h2 id="payment-support">${esc(BUSINESS_INFO.paymentTitle)}</h2>
@@ -615,12 +760,35 @@ function grievanceBlock() {
   return `<section class="policy-support" aria-labelledby="grievance"><h2 id="grievance">${esc(BUSINESS_INFO.grievanceTitle)}</h2>${BUSINESS_INFO.grievanceName ? `<p><strong>${esc(BUSINESS_INFO.grievanceName)}</strong> · ${esc(BUSINESS_INFO.grievanceRole)}</p>` : ""}<p>${esc(BUSINESS_INFO.grievanceBody)}</p><a href="mailto:${esc(SITE.email)}">${esc(BUSINESS_INFO.emailLabel)}</a><p>${esc(BUSINESS_INFO.grievanceEscalation)}</p><a href="https://consumerhelpline.gov.in/" target="_blank" rel="noopener">${esc(BUSINESS_INFO.grievanceLink)}</a></section>`;
 }
 
+// About: a clear story, the promises a customer can hold us to, how a project runs, then the
+// registered details that the payment provider and policies need.
 function aboutPage() {
-  return `<section class="band about-page"><div class="wrap">
-    <header class="policy-heading"><span class="eyebrow">${esc(BUSINESS_INFO.about)}</span><h1>${esc(SITE.name)}</h1><p class="lede">${esc(BUSINESS_INFO.aboutIntro)}</p></header>
-    <div class="about-services">${CATEGORIES.map((c) => `<article><span class="eyebrow">${esc(c.label)}</span><h2><a href="${catUrl(c)}">${esc(c.name)}</a></h2><p>${esc(c.card.pitch)}</p></article>`).join("")}</div>
-    <div class="about-details"><div><h2>${esc(BUSINESS_INFO.aboutProcessTitle)}</h2><p>${esc(BUSINESS_INFO.aboutProcess)}</p><h2>${esc(BUSINESS_INFO.aboutLocationTitle)}</h2><p>${esc(BUSINESS_INFO.aboutLocation)}</p>${businessDetails()}</div>${supportBlock()}</div>
-  </div></section>`;
+  const a = PREMIUM.about;
+  const sh =
+    CATEGORIES.find((c) => c.slug === "smart-home-cinema") || CATEGORIES[0];
+  return `
+<section class="hero page-hero about-hero"><div class="wrap" style="grid-template-columns:1fr">
+  <div class="hero-copy"><span class="eyebrow">${esc(a.eyebrow)}</span><h1>${esc(a.h1)}</h1><p class="lede">${esc(a.lede)}</p></div>
+</div></section>
+<section class="band about-story" aria-labelledby="story-h"><div class="wrap story-grid">
+  <div class="story-copy"><span class="eyebrow">${esc(a.storyEyebrow)}</span><h2 id="story-h">${esc(a.storyTitle)}</h2>${a.story.map((x) => `<p>${esc(x)}</p>`).join("")}${a.signature ? `<p class="story-sign">${esc(a.signature)}</p>` : ""}</div>
+  <figure class="story-figure"><picture><source type="image/webp" srcset="/assets/img/mark-220.webp 220w, /assets/img/mark-440.webp 440w" sizes="210px"><img src="/assets/img/thalir-mark.png" alt="" width="540" height="720" loading="lazy" decoding="async"></picture><figcaption>${esc(SITE.tagline)}</figcaption></figure>
+</div></section>
+<section class="band cream promises" aria-labelledby="promises-h"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">${esc(a.promisesEyebrow)}</span><h2 id="promises-h">${esc(a.promisesTitle)}</h2></div>
+  <div class="features">${a.promises.map(([ic, h, t]) => `<div class="feature">${ICONS[ic] || ICONS.check}<h3>${esc(h)}</h3><p>${esc(t)}</p></div>`).join("")}</div>
+</div></section>
+<section class="band process" aria-labelledby="work-h"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">${esc(a.workEyebrow)}</span><h2 id="work-h">${esc(a.workTitle)}</h2></div>
+  ${stepsList(sh.page.process)}
+</div></section>
+<section class="band cream about-what" aria-labelledby="what-h"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">${esc(a.servicesEyebrow)}</span><h2 id="what-h">${esc(a.servicesTitle)}</h2></div>
+  <div class="about-services">${CATEGORIES.map((c) => `<article><span class="eyebrow">${esc(c.label)}</span><h3><a href="${catUrl(c)}">${esc(c.name)}</a></h3><p>${esc(c.card.pitch)}</p></article>`).join("")}</div>
+  <a class="link-arrow" href="/services/">${esc(PREMIUM.home.delivery.pricesLink)} ${ICONS.arrow}</a>
+</div></section>
+<section class="band tight about-company" aria-labelledby="company-h"><div class="wrap about-details"><div><span class="eyebrow">${esc(a.companyEyebrow)}</span><h2 id="company-h">${esc(a.companyTitle)}</h2>${businessDetails()}<p class="company-line"><strong>${esc(a.hoursLabel)}</strong> ${esc(SITE.hours)}</p><p class="company-line">${esc(BUSINESS_INFO.aboutLocation)}</p></div>${supportBlock()}</div></section>
+${reachBand()}`;
 }
 
 function policyPage(p) {
@@ -684,6 +852,17 @@ async function copyDir(src, dst) {
 }
 
 const pricing = await ekaniPricing();
+const revivalFrom = Math.min(
+  ...SHOP.services
+    .filter((s) => s.priceInr !== null && s.href.startsWith("/cinema-revival/"))
+    .map((s) => s.priceInr),
+);
+// Search text may carry {from} (lowest live EKANI module price) and {revival} (lowest Cinema
+// Revival package price); both are filled here so a price is never typed into the copy.
+const seoText = (text) =>
+  text
+    .replaceAll("{from}", inr(pricing.moduleFrom))
+    .replaceAll("{revival}", inr(revivalFrom));
 console.log(
   `EKANI pricing: ${pricing.live ? "live feed" : "fallback"} · modules from ${inr(pricing.moduleFrom)} · One from ${inr(pricing.bundleFrom)}`,
 );
@@ -691,15 +870,27 @@ await rm(OUT, { recursive: true, force: true });
 await copyDir(join(ROOT, "src/assets"), join(OUT, "assets"));
 await page("/", "index.html", {
   title: SITE.name,
-  description: SITE.description,
+  fullTitle: PREMIUM.home.title,
+  description: PREMIUM.home.metaDescription,
   body: home(),
+  faq: faqRefs(PREMIUM.home.faq),
+});
+await page("/services/", "services/index.html", {
+  title: PREMIUM.services.title,
+  description: seoText(PREMIUM.seo.services.description),
+  body: servicesPage(pricing),
+  current: "services",
+  faq: faqRefs(PREMIUM.services.faq),
 });
 for (const c of CATEGORIES) {
   await page(catUrl(c), `${c.slug}/index.html`, {
-    title: c.page.title,
-    description: c.page.metaDescription,
+    title: PREMIUM.seo[c.slug]?.title || c.page.title,
+    description: seoText(
+      PREMIUM.seo[c.slug]?.description || c.page.metaDescription,
+    ),
     body: categoryPage(c, pricing),
     current: c.slug,
+    faq: c.page.faq,
   });
 }
 await page("/contact/", "contact/index.html", {
@@ -707,6 +898,7 @@ await page("/contact/", "contact/index.html", {
   description: `WhatsApp ${SITE.whatsappDisplay}, call ${SITE.phoneDisplay} or email ${SITE.email}. ${SITE.name}, ${SITE.city}.`,
   body: contactPage(),
   current: "contact",
+  faq: faqRefs(PREMIUM.contact.faq),
 });
 await page("/shop/", "shop/index.html", {
   title: SHOP.title,
@@ -726,8 +918,9 @@ await page("/privacy/", "privacy/index.html", {
 });
 await page("/about/", "about/index.html", {
   title: BUSINESS_INFO.about,
-  description: SITE.description,
+  description: PREMIUM.about.metaDescription,
   body: aboutPage(),
+  current: "about",
 });
 for (const p of POLICIES) {
   await page(`/${p.slug}/`, `${p.slug}/index.html`, {
@@ -744,11 +937,12 @@ await page("/404.html", "404.html", {
 
 const urls = [
   "/",
+  "/services/",
   ...CATEGORIES.map(catUrl),
+  "/about/",
   "/contact/",
   "/shop/",
   "/privacy/",
-  "/about/",
   ...POLICIES.map((p) => `/${p.slug}/`),
 ];
 await writeFile(

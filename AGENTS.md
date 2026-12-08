@@ -9,11 +9,11 @@ zero-dependency Node script and served by **GitHub Pages from the `docs/` folder
 
 | Path | Role |
 |---|---|
-| `src/config.mjs` | **All visitor-facing words**: site facts, categories, page copy, FAQs. Single source of truth. |
-| `build.mjs` | Templates and page assembly (layout, home, category pages, contact, privacy, 404), sitemap, robots, CNAME. |
+| `src/config.mjs` | **All visitor-facing words**: site facts, categories, page copy, FAQs. Single source of truth. The `PREMIUM` block at the end holds the December 2026 home, services, about and contact copy, the search titles and descriptions, and the (empty) customer-quotes list. |
+| `build.mjs` | Templates and page assembly (layout, home, services & prices, category pages, about, contact, privacy, 404), sitemap, robots, CNAME. |
 | `src/illustrations.mjs` | Inline SVG/HTML drawings (KNX floor plan, 7.2.4 speaker layout, EKANI flow, revival checklist) and line icons. |
 | `src/assets/styles.css` | All styling. Tokens at the top. |
-| `src/assets/main.js` | The only script: turns the contact form into a ready-to-send WhatsApp message. |
+| `src/assets/main.js` | The only script: menu, the home chat example, FAQ opening, sections rising into view (off for reduced motion), and the contact form that prepares a WhatsApp message. |
 | `src/assets/img/` | The **original** Thalir Innovations logo cuts, favicons and share image. |
 | `docs/` | **Generated build output, served live.** Never edit by hand; always rebuild. |
 

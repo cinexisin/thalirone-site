@@ -4001,3 +4001,762 @@ summary::-webkit-details-marker {
     transition: none;
   }
 }
+
+/* ===== Premium rebuild, December 2026 =====
+   The owner's eight-step brief: one headline and one button, a strip of facts, three
+   benefits, proof, a short story and the questions people ask first. Same logo, palette
+   and type as before; new sections only. */
+
+/* Navigation: Services is one entry, with the four service pages beneath it. */
+.nav-group {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.nav .nav-parent {
+  gap: 8px;
+}
+.nav-caret {
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.2s ease;
+  opacity: 0.7;
+}
+.nav-group:hover .nav-caret,
+.nav-group:focus-within .nav-caret {
+  transform: translateY(1px) rotate(225deg);
+}
+.nav-sub {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: -18px;
+  min-width: 276px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 22px 44px -18px rgba(10, 69, 45, 0.28);
+  display: grid;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    visibility 0.18s;
+}
+.nav-sub::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -20px;
+  height: 20px;
+}
+.nav-group:hover .nav-sub,
+.nav-group:focus-within .nav-sub {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+.nav .nav-sub a:not(.btn) {
+  padding: 0 12px;
+  border-radius: 6px;
+  font-weight: 650;
+}
+.nav .nav-sub a:hover {
+  background: var(--leaf-soft);
+}
+.nav .nav-sub a[aria-current="page"] {
+  text-decoration: none;
+  color: var(--green);
+  background: var(--leaf-soft);
+}
+.nav .nav-sub .nav-sub-all {
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 6px 6px;
+  color: var(--green);
+  gap: 8px;
+}
+.nav .nav-sub-all .ico {
+  width: 16px;
+  height: 16px;
+  transition: transform 0.2s ease;
+}
+.nav .nav-sub-all:hover .ico {
+  transform: translateX(3px);
+}
+.nav a[aria-current="true"] {
+  text-decoration: underline;
+  text-decoration-color: var(--gold);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 9px;
+}
+.menu-sub {
+  display: grid;
+  padding-left: 16px;
+  margin: 2px 0 8px;
+  border-left: 2px solid var(--leaf-soft);
+}
+.menu-panel .menu-sub a:not(.btn) {
+  font-size: 0.94rem;
+  font-weight: 550;
+  padding: 12px 0;
+  min-height: 46px;
+}
+.menu-panel .menu-sub a:last-child {
+  border-bottom: 0;
+}
+
+/* Hero: one headline, one button. */
+.cta-note {
+  margin-top: 14px;
+  max-width: 30rem;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* Trust strip: five facts, each already stated elsewhere on the site. */
+.trust-strip {
+  margin-top: clamp(28px, 4vw, 48px);
+  border-block: 1px solid var(--line);
+  background: var(--cream);
+}
+.trust-strip ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.trust-strip li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 24px 20px 24px 0;
+}
+.trust-strip li + li {
+  padding-left: 20px;
+  border-left: 1px solid var(--line);
+}
+.trust-strip .ico {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  color: var(--green);
+}
+.trust-strip strong {
+  display: block;
+  font: 700 0.86rem/1.3 var(--display);
+  letter-spacing: -0.01em;
+}
+.trust-strip span {
+  display: block;
+  margin-top: 5px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.service-strip-name {
+  display: grid;
+  gap: 2px;
+}
+.service-strip-name small {
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+.service-strip a .ico {
+  transition: transform 0.2s ease;
+}
+.service-strip a:hover .ico {
+  transform: translateX(4px);
+}
+
+/* Benefits. */
+.benefit-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 28px;
+}
+.price-hint {
+  font-size: 0.86rem;
+}
+.price-hint a {
+  color: var(--gold-ink);
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+.price-hint a:hover {
+  color: var(--green);
+}
+.benefit-delivery .editorial-head h2 {
+  max-width: 20ch;
+}
+.delivery-foot {
+  margin-top: clamp(36px, 5vw, 56px);
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 28px 48px;
+  align-items: end;
+}
+.spaces ul {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.spaces li {
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.82rem;
+}
+.delivery-foot .benefit-links {
+  justify-content: flex-end;
+}
+
+/* Customer words. Hidden until real quotes exist in config. */
+.voices-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 22px;
+}
+.voice {
+  margin: 0;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  display: grid;
+  gap: 20px;
+  align-content: space-between;
+}
+.voice blockquote {
+  margin: 0;
+  font: 500 1.08rem/1.6 var(--display);
+  letter-spacing: -0.01em;
+}
+.voice figcaption {
+  display: grid;
+  gap: 2px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  font-size: 0.86rem;
+}
+.voice figcaption span {
+  color: var(--muted);
+}
+
+/* Story. */
+.story-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+  gap: clamp(32px, 6vw, 88px);
+  align-items: start;
+}
+.story-copy {
+  display: grid;
+  gap: 20px;
+  max-width: 44rem;
+}
+.story-copy h2 {
+  max-width: 20ch;
+}
+.story-copy p {
+  font-size: 1.04rem;
+  line-height: 1.75;
+  color: var(--muted);
+}
+.story-copy p:first-of-type {
+  color: var(--ink);
+}
+.story-sign {
+  font-weight: 700;
+}
+.story-facts {
+  margin: 0;
+  padding: 6px 26px;
+  background: #fff;
+  border-top: 2px solid var(--green);
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+  box-shadow: var(--lift);
+}
+.story-facts div {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--line);
+}
+.story-facts div:last-child {
+  border-bottom: 0;
+}
+.story-facts dt {
+  font: 650 0.65rem/1.65 var(--display);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+}
+.story-facts dd {
+  margin: 6px 0 0;
+  font-size: 0.95rem;
+}
+.about-story .story-grid {
+  align-items: center;
+}
+.story-figure {
+  margin: 0;
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  padding: clamp(32px, 5vw, 56px) 24px;
+  background: var(--cream);
+  border-radius: var(--radius-lg);
+}
+.story-figure img {
+  width: min(210px, 62%);
+  height: auto;
+}
+.story-figure figcaption {
+  font: 600 0.98rem/1.4 var(--display);
+  letter-spacing: -0.01em;
+  color: var(--green);
+  text-align: center;
+}
+
+/* Questions drawn from several services carry a small tag. */
+.faq-q {
+  display: grid;
+  gap: 5px;
+}
+.faq-tag {
+  font: 650 0.62rem/1.5 var(--display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+}
+.faq-section .sec-head .link-arrow {
+  margin-top: 24px;
+}
+
+/* Services & prices. */
+.services-hero,
+.about-hero {
+  padding-bottom: 28px;
+}
+.svc-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 20px 48px;
+}
+.svc-head h2 {
+  margin-top: 14px;
+}
+.svc-head .lede {
+  margin-top: 16px;
+  max-width: 46rem;
+}
+.svc-number {
+  margin-right: 12px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.75;
+}
+.svc-facts {
+  margin-top: clamp(28px, 4vw, 44px);
+  padding-block: 30px;
+  border-block: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 28px 48px;
+}
+.svc-facts h3 {
+  margin-bottom: 14px;
+  font: 650 0.65rem/1.65 var(--display);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+}
+.svc-facts p {
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+.svc-facts .ticks {
+  margin: 0;
+}
+.pkg-grid {
+  margin-top: 30px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 18px;
+}
+.pkg {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 26px 24px 24px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+.pkg:hover {
+  transform: translateY(-3px);
+  border-color: #c5cfc2;
+  box-shadow: var(--lift);
+}
+.pkg h4 {
+  font: 700 1.08rem/1.3 var(--display);
+  letter-spacing: -0.02em;
+}
+.pkg-desc {
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.pkg-includes {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 0.86rem;
+}
+.pkg-includes li {
+  display: flex;
+  gap: 9px;
+}
+.pkg-includes .ico {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 4px;
+  color: var(--leaf);
+}
+.pkg-foot {
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 10px;
+}
+.pkg-price {
+  font: 800 1.7rem/1.1 var(--display);
+  letter-spacing: -0.03em;
+  color: var(--green);
+  font-variant-numeric: tabular-nums;
+}
+.pkg-price small,
+.pkg-price span {
+  font: 600 0.8rem/1 var(--body);
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.pkg-price small {
+  margin-left: 4px;
+}
+.pkg-price span {
+  margin-right: 4px;
+}
+.pkg-price--quote {
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+}
+.pkg .btn {
+  width: 100%;
+  justify-content: center;
+}
+.svc-tax {
+  margin-top: 20px;
+  max-width: 62rem;
+}
+.steps.steps-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.order-note {
+  margin: 30px 0 18px;
+  max-width: 52rem;
+  font-size: 0.95rem;
+}
+
+/* About. */
+.about-what .about-services {
+  margin-bottom: 30px;
+}
+.about-services h3 {
+  font-size: 1.4rem;
+  line-height: 1.35;
+  margin-bottom: 14px;
+}
+.about-company h2 {
+  margin-top: 12px;
+}
+.company-line {
+  margin-top: 16px;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+.company-line strong {
+  color: var(--ink);
+  margin-right: 6px;
+}
+
+@media (max-width: 1040px) {
+  .trust-strip ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .trust-strip li,
+  .trust-strip li + li {
+    padding: 18px 16px 18px 0;
+    border-left: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .trust-strip li:nth-child(even) {
+    padding-left: 16px;
+    border-left: 1px solid var(--line);
+  }
+  .trust-strip li:last-child {
+    grid-column: 1 / -1;
+    border-bottom: 0;
+  }
+  .story-grid,
+  .delivery-foot,
+  .svc-facts {
+    grid-template-columns: 1fr;
+  }
+  .delivery-foot .benefit-links {
+    justify-content: flex-start;
+  }
+  .story-figure {
+    order: -1;
+    padding-block: 28px;
+  }
+  .story-figure img {
+    width: 120px;
+  }
+}
+@media (max-width: 768px) {
+  .steps.steps-3 {
+    grid-template-columns: 1fr;
+  }
+  .svc-head {
+    align-items: start;
+  }
+  .pkg-grid {
+    grid-template-columns: 1fr;
+  }
+  .story-facts {
+    padding-inline: 20px;
+  }
+}
+@media (max-width: 560px) {
+  .trust-strip ul {
+    grid-template-columns: 1fr;
+  }
+  .trust-strip li,
+  .trust-strip li + li,
+  .trust-strip li:nth-child(even) {
+    padding: 15px 0;
+    border-left: 0;
+  }
+  .service-strip-name small {
+    display: none;
+  }
+}
+
+/* ----- Art-direction pass (same brief, step four) ----- */
+/* 1. Phone headline: let it wrap in balanced lines instead of orphaning two words. */
+.home-heading h1,
+.page-hero h1,
+.sec-head h2,
+.story-copy h2 {
+  text-wrap: balance;
+}
+@media (max-width: 560px) {
+  .home-heading h1 br {
+    display: none;
+  }
+  .home-heading h1 {
+    font-size: clamp(2.15rem, 9.6vw, 2.6rem);
+    letter-spacing: -0.055em;
+  }
+}
+/* 2. Cinema benefit: links read as one list, not three styles. */
+.benefit-cinema .benefit-links {
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+/* 3. Services: story on the left, prices on the right, cards one size throughout. */
+.svc-body {
+  margin-top: clamp(28px, 4vw, 44px);
+  padding-top: 30px;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.6fr);
+  gap: 32px clamp(32px, 5vw, 72px);
+  align-items: start;
+}
+.svc-body .svc-facts {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+.svc-body .svc-facts > div {
+  padding-block: 22px;
+  border-bottom: 1px solid var(--line);
+}
+.svc-body .svc-facts > div:first-child {
+  padding-top: 0;
+}
+.svc-body .svc-facts > div:last-child {
+  border-bottom: 0;
+}
+.svc-body .pkg-grid {
+  margin-top: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+/* 4. No empty grey cells at the end of the brand grid on tablets and phones. */
+@media (max-width: 1040px) {
+  .brand-grid li:last-child:nth-child(3n + 1) {
+    grid-column: span 3;
+  }
+  .brand-grid li:last-child:nth-child(3n + 2) {
+    grid-column: span 2;
+  }
+  .svc-body {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 768px) {
+  .svc-body .pkg-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* 5. Hover and press states: things that can be clicked answer the pointer. */
+.btn {
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.15s ease,
+    box-shadow 0.2s ease;
+}
+.btn:hover {
+  transform: translateY(-1px);
+}
+.btn:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+.cap,
+.feature,
+.steps li,
+.about-services article {
+  transition: border-color 0.25s ease;
+}
+.cap:hover,
+.feature:hover,
+.steps li:hover,
+.about-services article:hover {
+  border-top-color: var(--leaf);
+}
+.cap > .ico,
+.feature > .ico,
+.trust-strip .ico {
+  transition:
+    transform 0.25s ease,
+    color 0.25s ease;
+}
+.cap:hover > .ico,
+.feature:hover > .ico,
+.trust-strip li:hover .ico {
+  transform: translateY(-2px);
+  color: var(--leaf);
+}
+.spaces li {
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+.spaces li:hover {
+  border-color: var(--leaf);
+  background: var(--leaf-soft);
+}
+.faq summary {
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.faq summary:hover {
+  color: var(--green);
+}
+.faq summary::after {
+  transition: transform 0.2s ease;
+}
+.faq summary:hover::after {
+  transform: scale(1.15);
+}
+.manufacturer {
+  transition: background-color 0.2s ease;
+}
+.manufacturer:hover {
+  background: #fbfcfa;
+}
+.story-figure img {
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.story-figure:hover img {
+  transform: translateY(-4px) scale(1.02);
+}
+/* 6. Sections rise into place as they are reached. Without JavaScript, and for anyone who
+   prefers reduced motion, everything is simply visible. */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.6s ease var(--reveal-delay, 0ms),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms);
+}
+.reveal.is-in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .btn,
+  .btn:hover,
+  .btn:active,
+  .pkg:hover,
+  .story-figure:hover img {
+    transform: none;
+  }
+}
+@media print {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+.story-figure picture {
+  display: contents;
+}

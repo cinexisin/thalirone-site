@@ -169,6 +169,65 @@
     }).observe(footer);
   }
 
+  // Sections rise gently into place as they are reached. Everything is visible without
+  // JavaScript and for anyone who prefers reduced motion; only what starts below the fold
+  // is animated, and the helper classes are removed once the movement has finished.
+  if (!reduced.matches && "IntersectionObserver" in window) {
+    const targets = document.querySelectorAll(
+      "main .sec-head, main .steps > li, main .cap, main .feature, main .pkg, main .story-copy, main .story-facts, main .story-figure, main .svc-facts, main .usp-top, main .cinema-art, main .benefit-cinema .copy, main .brand-group, main .faq, main .about-services article, main .voice, main .delivery-foot",
+    );
+    const fold = window.innerHeight * 0.92;
+    const pending = new Set();
+    const settle = (el) => {
+      pending.delete(el);
+      el.classList.remove("reveal", "is-in");
+      el.style.removeProperty("--reveal-delay");
+    };
+    const show = (el) => {
+      if (el.classList.contains("is-in")) return;
+      observer.unobserve(el);
+      el.classList.add("is-in");
+      setTimeout(() => settle(el), 1200);
+    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) show(entry.target);
+        });
+      },
+      { rootMargin: "0px 0px -6% 0px", threshold: 0.06 },
+    );
+    targets.forEach((el) => {
+      if (el.getBoundingClientRect().top < fold) return;
+      const place = [...el.parentElement.children].indexOf(el);
+      el.style.setProperty("--reveal-delay", `${Math.min(place, 5) * 60}ms`);
+      el.classList.add("reveal");
+      pending.add(el);
+      observer.observe(el);
+    });
+    // A fast scroll or a jump to an anchor can pass a section between two observer
+    // checks. Once scrolling pauses, anything on screen is shown and anything already
+    // scrolled past is simply made visible, so nothing can stay hidden.
+    let sweepTimer;
+    const sweep = () => {
+      pending.forEach((el) => {
+        const box = el.getBoundingClientRect();
+        if (box.bottom < 0) {
+          observer.unobserve(el);
+          settle(el);
+        } else if (box.top < window.innerHeight * 0.94) show(el);
+      });
+    };
+    window.addEventListener(
+      "scroll",
+      () => {
+        clearTimeout(sweepTimer);
+        sweepTimer = setTimeout(sweep, 140);
+      },
+      { passive: true },
+    );
+  }
+
   const form = document.getElementById("composer");
   if (form) {
     const error = form.querySelector("#name-error");
