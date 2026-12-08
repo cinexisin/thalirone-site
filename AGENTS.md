@@ -13,7 +13,7 @@ zero-dependency Node script and served by **GitHub Pages from the `docs/` folder
 | `build.mjs` | Templates and page assembly (layout, home, services & prices, category pages, about, contact, privacy, 404), sitemap, robots, CNAME. |
 | `src/illustrations.mjs` | Inline SVG/HTML drawings (KNX floor plan, 7.2.4 speaker layout, EKANI flow, revival checklist) and line icons. |
 | `src/assets/styles.css` | All styling. Tokens at the top. |
-| `src/assets/main.js` | The only script: menu, the home chat example, FAQ opening, sections rising into view (off for reduced motion), and the contact form that prepares a WhatsApp message. |
+| `src/assets/main.js` | The only script: menu, the home chat example, FAQ opening, sections rising into view (off for reduced motion), the Cinema Revival tick list and the EKANI module picker on the service pages (both only fill in a WhatsApp message), and the contact form that prepares a WhatsApp message. |
 | `src/assets/img/` | The **original** Thalir Innovations logo cuts, favicons and share image. |
 | `docs/` | **Generated build output, served live.** Never edit by hand; always rebuild. |
 

@@ -6098,3 +6098,985 @@ h3 {
     padding-top: 92px;
   }
 }
+
+/* ===== Service pages, bolder pass =====
+   The four service pages open edge to edge like the home page: a photograph where we have
+   one, a deep-green drawing sheet where we do not. Then three plain answers, the detail as
+   tiles that respond to the pointer, and one thing on each page the visitor can use: the
+   revival tick list and the module picker. */
+.svc-frame {
+  min-height: clamp(600px, 84vh, 880px);
+}
+.svc-hero .lux-media .photo-scene img {
+  object-position: 62% 50%;
+}
+.svc-hero .lux-grid {
+  grid-template-columns: minmax(0, 1.25fr) minmax(320px, 430px);
+}
+.svc-hero .btn.ghost {
+  border-color: rgba(251, 248, 238, 0.46);
+  background: transparent;
+  color: #fbf8ee;
+}
+.svc-hero .btn.ghost:hover {
+  border-color: #fbf8ee;
+  background: rgba(251, 248, 238, 0.1);
+  color: #fff;
+}
+.svc-hero .cta-note {
+  margin-top: 18px;
+  font-size: 0.86rem;
+}
+.svc-hero .cta-note a {
+  color: var(--gold-soft);
+}
+.svc-hero :focus-visible {
+  outline-color: var(--gold-soft);
+}
+.svc-side {
+  align-content: center;
+}
+/* Cinema Revival opens in the dark of the room itself. */
+.svc-hero-cinema-revival .lux-frame {
+  background: #060907;
+}
+.svc-hero-cinema-revival .lux-glow {
+  display: none;
+}
+.svc-hero-cinema-revival .lux-media .photo-scene img {
+  object-position: 70% 42%;
+}
+.svc-hero-cinema-revival .lux-shade {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(6, 9, 7, 0.96) 0%,
+      rgba(6, 9, 7, 0.86) 28%,
+      rgba(6, 9, 7, 0.46) 58%,
+      rgba(6, 9, 7, 0.28) 100%
+    ),
+    linear-gradient(0deg, rgba(6, 9, 7, 0.86) 0%, rgba(6, 9, 7, 0) 38%);
+}
+/* No photograph: a drawing sheet in deep green, the example drawing pinned to it. */
+.svc-frame-plain {
+  background: var(--forest-deep);
+}
+.svc-ground {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(
+      56% 70% at 80% 36%,
+      rgba(102, 171, 46, 0.28),
+      rgba(102, 171, 46, 0) 70%
+    ),
+    radial-gradient(
+      44% 54% at 8% 104%,
+      rgba(189, 147, 41, 0.24),
+      rgba(189, 147, 41, 0) 70%
+    ),
+    var(--forest-deep);
+}
+.svc-ground::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(247, 243, 230, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(247, 243, 230, 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(74% 84% at 72% 40%, #000, transparent 80%);
+  mask-image: radial-gradient(74% 84% at 72% 40%, #000, transparent 80%);
+}
+.svc-frame-plain .lux-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 540px);
+}
+.svc-figure {
+  padding: 14px;
+  border-radius: 26px;
+  background: #fffdf8;
+  box-shadow: 0 70px 110px -56px rgba(0, 0, 0, 0.9);
+  transform: rotate(-1.5deg);
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.svc-figure:hover {
+  transform: rotate(0deg) translateY(-4px);
+}
+.svc-figure > * {
+  margin: 0;
+  box-shadow: none;
+}
+.svc-figure-ekaniflow .product-workflow__enquiry,
+.svc-figure-ekaniflow .product-workflow__step {
+  animation: flow-in 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.svc-figure-ekaniflow .product-workflow__step:nth-child(2) {
+  animation-delay: 0.45s;
+}
+.svc-figure-ekaniflow .product-workflow__step:nth-child(3) {
+  animation-delay: 0.8s;
+}
+.svc-figure-ekaniflow .product-workflow__step:nth-child(4) {
+  animation-delay: 1.15s;
+}
+.svc-figure-ekaniflow .product-workflow__step:nth-child(5) {
+  animation-delay: 1.5s;
+}
+@keyframes flow-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+/* The card beside a photograph. */
+.svc-card {
+  padding: 26px 26px 22px;
+  border-radius: 24px;
+  background: rgba(255, 253, 248, 0.97);
+  color: var(--ink);
+  box-shadow: 0 60px 100px -56px rgba(0, 0, 0, 0.85);
+}
+.svc-card .eyebrow {
+  color: var(--gold-ink);
+}
+.svc-glance .ticks {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+.svc-glance .ticks li {
+  font: 450 1.08rem/1.35 var(--serif);
+  color: var(--ink);
+}
+.svc-prices ul {
+  margin: 14px 0 16px;
+  padding: 0;
+  list-style: none;
+}
+.svc-prices li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 18px;
+  padding: 15px 0;
+  border-top: 1px solid var(--line);
+}
+.svc-prices li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.svc-prices li div {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.svc-prices strong {
+  font: 500 1.04rem/1.3 var(--serif);
+}
+.svc-prices li div span {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+.svc-prices li p {
+  margin: 0;
+  white-space: nowrap;
+  font: 500 1.45rem/1 var(--serif);
+  color: var(--forest);
+}
+.svc-prices li small {
+  margin-left: 3px;
+  font: 600 0.66rem/1 var(--body);
+  color: var(--muted);
+}
+.svc-prices .fine {
+  margin-top: 14px;
+  font-size: 0.7rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+/* Three answers before the detail. */
+.svc-facts-strip {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+.svc-facts-strip dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+}
+.svc-facts-strip dl > div {
+  padding: clamp(30px, 3.6vw, 48px) clamp(20px, 2.8vw, 44px);
+  border-left: 1px solid var(--line);
+}
+.svc-facts-strip dl > div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+.svc-facts-strip dt {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font: 650 0.62rem/1.5 var(--display);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+}
+.svc-facts-strip dt span {
+  font: italic 380 1.35rem/1 var(--serif);
+  letter-spacing: 0;
+  color: var(--gold);
+}
+.svc-facts-strip dd {
+  max-width: 36ch;
+  margin: 14px 0 0;
+  font: 420 1.08rem/1.55 var(--serif);
+  color: var(--ink);
+}
+
+/* What a service covers. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.tile {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  min-height: 258px;
+  padding: 28px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: #fffdf8;
+  transition:
+    background-color 0.4s ease,
+    border-color 0.4s ease,
+    transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.4s ease;
+}
+.tile::after {
+  content: "";
+  position: absolute;
+  right: 28px;
+  bottom: 0;
+  left: 28px;
+  height: 2px;
+  background: var(--gold-soft);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.tile-number {
+  font: italic 380 1.5rem/1 var(--serif);
+  color: var(--gold);
+}
+.tile .ico {
+  width: 36px;
+  height: 36px;
+  margin-top: 20px;
+  color: var(--forest);
+  stroke-width: 1.2;
+  transition:
+    color 0.4s ease,
+    transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.tile h3 {
+  font: 500 1.34rem/1.2 var(--serif);
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  transition: color 0.4s ease;
+}
+.tile p {
+  font-size: 0.93rem;
+  line-height: 1.65;
+  color: var(--muted);
+  transition: color 0.4s ease;
+}
+@media (hover: hover) {
+  .tile:hover {
+    border-color: var(--forest);
+    background: var(--forest);
+    transform: translateY(-5px);
+    box-shadow: 0 34px 50px -34px rgba(6, 48, 31, 0.7);
+  }
+  .tile:hover::after {
+    transform: scaleX(1);
+  }
+  .tile:hover h3 {
+    color: #fbf8ee;
+  }
+  .tile:hover p {
+    color: rgba(247, 243, 230, 0.84);
+  }
+  .tile:hover .ico {
+    color: var(--gold-soft);
+    transform: translateY(-3px) scale(1.08);
+  }
+  .tile:hover .tile-number {
+    color: var(--gold-soft);
+  }
+}
+.tiles-tail .tile:last-child {
+  grid-column: 1 / -1;
+  grid-template-columns: auto auto minmax(0, 1fr) minmax(0, 1.6fr);
+  align-items: center;
+  gap: 22px;
+  min-height: 0;
+}
+.tiles-tail .tile:last-child .ico {
+  margin-top: 0;
+}
+
+/* Commercial spaces: who we plan for. */
+.sector-wall {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.sector {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-content: end;
+  gap: 8px;
+  min-height: 250px;
+  padding: 26px;
+  border-radius: 22px;
+  background:
+    radial-gradient(
+      90% 74% at 100% 0%,
+      rgba(102, 171, 46, 0.3),
+      rgba(102, 171, 46, 0) 70%
+    ),
+    var(--forest);
+  color: #f7f3e6;
+  transition:
+    transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.4s ease;
+}
+.sector .ico {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  width: 66px;
+  height: 66px;
+  color: rgba(220, 195, 122, 0.66);
+  stroke-width: 0.9;
+  transition:
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1),
+    color 0.4s ease;
+}
+.sector-number {
+  font: italic 380 1.6rem/1 var(--serif);
+  color: var(--gold-soft);
+}
+.sector h3 {
+  font: 500 1.4rem/1.2 var(--serif);
+  color: #fbf8ee;
+}
+.sector p {
+  font-size: 0.93rem;
+  line-height: 1.6;
+  color: rgba(247, 243, 230, 0.82);
+}
+@media (hover: hover) {
+  .sector:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 34px 50px -32px rgba(6, 48, 31, 0.8);
+  }
+  .sector:hover .ico {
+    color: var(--gold-soft);
+    transform: scale(1.14) rotate(-5deg);
+  }
+}
+
+/* Cinema Revival: a tick list that fills in the message. */
+.band.revival-check {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      50% 70% at 12% 20%,
+      rgba(189, 147, 41, 0.16),
+      rgba(189, 147, 41, 0) 70%
+    ),
+    #0a0e0b;
+  color: #f3efe2;
+}
+.revival-check-grid {
+  display: grid;
+  grid-template-columns: minmax(280px, 420px) minmax(0, 1fr);
+  gap: clamp(36px, 6vw, 104px);
+  align-items: center;
+}
+.revival-check .cinema-plan {
+  transform: rotate(-1.6deg);
+}
+.revival-check .cinema-plan:hover {
+  transform: rotate(0deg) translateY(-4px);
+}
+.checklist .eyebrow {
+  color: var(--gold-soft);
+}
+.checklist h2 {
+  margin-top: 14px;
+  font-size: clamp(2.3rem, 4.4vw, 4rem);
+  line-height: 1.04;
+  color: #fbf8ee;
+}
+.checklist-lede {
+  margin-top: 16px;
+  max-width: 34rem;
+  color: rgba(243, 239, 226, 0.78);
+}
+.checklist ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.checklist li:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.checklist label {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  height: 100%;
+  padding: 16px 18px;
+  border: 1px solid rgba(243, 239, 226, 0.2);
+  border-radius: 16px;
+  cursor: pointer;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.2s ease;
+}
+.checklist input,
+.pick input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+.check-box {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 2px;
+  border: 1.5px solid rgba(243, 239, 226, 0.55);
+  border-radius: 7px;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+.check-box .ico {
+  width: 15px;
+  height: 15px;
+  color: #06301f;
+  stroke-width: 2.6;
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 0.2s ease,
+    transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+.checklist input:checked + .check-box {
+  border-color: var(--gold-soft);
+  background: var(--gold-soft);
+}
+.checklist input:checked + .check-box .ico {
+  opacity: 1;
+  transform: none;
+}
+.checklist input:focus-visible + .check-box,
+.pick input:focus-visible + .pick-mark {
+  outline: 2px solid var(--gold-soft);
+  outline-offset: 3px;
+}
+.checklist label.is-on {
+  border-color: rgba(220, 195, 122, 0.7);
+  background: rgba(220, 195, 122, 0.12);
+}
+@media (hover: hover) {
+  .checklist label:hover {
+    border-color: rgba(220, 195, 122, 0.7);
+    transform: translateY(-2px);
+  }
+}
+.check-text {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.check-text b {
+  font: 500 1.1rem/1.25 var(--serif);
+  color: #fbf8ee;
+}
+.check-text span {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: rgba(243, 239, 226, 0.72);
+}
+.checklist-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(243, 239, 226, 0.18);
+}
+.checklist-count {
+  margin: 0;
+  font: 650 0.66rem/1.5 var(--display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+.checklist .fine {
+  margin-top: 16px;
+  color: rgba(243, 239, 226, 0.56);
+}
+.revival-check :focus-visible {
+  outline-color: var(--gold-soft);
+}
+
+/* Business Software: pick modules, see the listed prices added up. */
+.picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(264px, 320px);
+  gap: 20px;
+  align-items: start;
+}
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pick {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  height: 100%;
+  padding: 22px 20px 20px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fffdf8;
+  cursor: pointer;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    transform 0.3s cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 0.3s ease;
+}
+.pick-mark {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid #cdc6b2;
+  border-radius: 50%;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+.pick-mark .ico {
+  width: 14px;
+  height: 14px;
+  color: #06301f;
+  stroke-width: 2.8;
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 0.2s ease,
+    transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+.pick input:checked + .pick-mark {
+  border-color: var(--gold-soft);
+  background: var(--gold-soft);
+}
+.pick input:checked + .pick-mark .ico {
+  opacity: 1;
+  transform: none;
+}
+.pick > .ico {
+  width: 30px;
+  height: 30px;
+  color: var(--forest);
+  stroke-width: 1.3;
+  transition: color 0.3s ease;
+}
+.pick-name {
+  margin-top: 6px;
+  font: 500 1.2rem/1.2 var(--serif);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  transition: color 0.3s ease;
+}
+.pick-text {
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--muted);
+  transition: color 0.3s ease;
+}
+.pick .price {
+  margin-top: 8px;
+  font: 500 1.34rem/1 var(--serif);
+  color: var(--forest);
+  transition: color 0.3s ease;
+}
+.pick .price small {
+  margin-left: 2px;
+  font: 600 0.66rem/1 var(--body);
+  color: var(--muted);
+}
+.pick .price s {
+  margin-left: 8px;
+  font: 500 0.78rem/1 var(--body);
+  color: var(--muted);
+}
+@media (hover: hover) {
+  .pick:hover {
+    border-color: var(--forest);
+    transform: translateY(-3px);
+    box-shadow: 0 26px 40px -30px rgba(6, 48, 31, 0.6);
+  }
+}
+.pick.is-on {
+  border-color: var(--forest);
+  background: var(--forest);
+}
+.pick.is-on .pick-name {
+  color: #fbf8ee;
+}
+.pick.is-on .pick-text,
+.pick.is-on .price small,
+.pick.is-on .price s {
+  color: rgba(247, 243, 230, 0.76);
+}
+.pick.is-on .price,
+.pick.is-on > .ico {
+  color: var(--gold-soft);
+}
+.picker-bar {
+  position: sticky;
+  top: calc(var(--head) + 78px);
+  display: grid;
+  gap: 20px;
+  padding: 26px;
+  border-radius: 24px;
+  background:
+    radial-gradient(
+      80% 60% at 100% 0%,
+      rgba(102, 171, 46, 0.22),
+      rgba(102, 171, 46, 0) 70%
+    ),
+    var(--forest-deep);
+  color: #f7f3e6;
+}
+.picker-count {
+  font: 650 0.64rem/1.5 var(--display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gold-soft);
+}
+.picker-total {
+  display: grid;
+  gap: 6px;
+  margin: 12px 0 0;
+}
+.picker-total span {
+  font-size: 0.8rem;
+  color: rgba(247, 243, 230, 0.72);
+}
+.picker-total strong {
+  font: 500 2.5rem/1.05 var(--serif);
+  letter-spacing: -0.02em;
+  color: #fbf8ee;
+}
+.picker-bundle {
+  padding: 16px 18px;
+  border: 1px solid rgba(247, 243, 230, 0.18);
+  border-radius: 16px;
+  transition:
+    border-color 0.3s ease,
+    background-color 0.3s ease;
+}
+.picker-bundle .eyebrow {
+  color: var(--gold-soft);
+}
+.picker-bundle p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 8px 0 0;
+}
+.picker-bundle strong {
+  font: 500 1.3rem/1.2 var(--serif);
+  color: #fbf8ee;
+}
+.picker-bundle p span {
+  font-size: 0.9rem;
+  color: rgba(247, 243, 230, 0.86);
+}
+.picker-bundle small {
+  font-size: 0.72rem;
+}
+.picker-bar.is-over .picker-bundle {
+  border-color: var(--gold-soft);
+  background: rgba(220, 195, 122, 0.12);
+}
+.picker-bar .btn {
+  justify-content: center;
+}
+.picker-bar :focus-visible {
+  outline-color: var(--gold-soft);
+}
+.picker-section .price-note {
+  margin-top: 26px;
+}
+
+/* Business Software: data handling as a dark band, the audience on cream. */
+.svc-trust-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(32px, 6vw, 96px);
+  align-items: start;
+}
+.svc-trust .sec-head {
+  margin-bottom: 0;
+}
+.svc-trust .ticks {
+  display: grid;
+  gap: 0;
+  max-width: none;
+}
+.svc-trust .ticks li {
+  padding: 20px 0;
+  border-top: 1px solid rgba(220, 195, 122, 0.34);
+  font: 420 1.12rem/1.5 var(--serif);
+  color: #f7f3e6;
+}
+.svc-trust .ticks .ico {
+  color: var(--gold-soft);
+}
+
+/* Smart Home: the open standard, with the example plan pinned like a drawing. */
+.spotlight-plan {
+  padding: 18px;
+  border-radius: 24px;
+  background: #fffdf8;
+  box-shadow: var(--lift);
+  transform: rotate(1.2deg);
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.spotlight-plan:hover {
+  transform: rotate(0deg) translateY(-4px);
+}
+/* The example conversation types itself out once, when it is reached. */
+.chatdemo.is-waiting .msg {
+  opacity: 0;
+}
+.chatdemo.is-playing .msg {
+  animation: msg-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@keyframes msg-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+/* Rising into place wins over each tile's own hover transition while it happens. */
+.tile.reveal,
+.sector.reveal,
+.picker-grid > li.reveal,
+.picker-bar.reveal,
+.spotlight-plan.reveal,
+.checklist.reveal {
+  transition:
+    opacity 0.6s ease var(--reveal-delay, 0ms),
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms);
+}
+
+@media (max-width: 1040px) {
+  .svc-frame {
+    min-height: 0;
+  }
+  .svc-hero .lux-grid,
+  .svc-frame-plain .lux-grid {
+    grid-template-columns: 1fr;
+  }
+  .svc-figure {
+    max-width: 560px;
+    transform: none;
+  }
+  .svc-card {
+    max-width: 520px;
+  }
+  .tiles,
+  .sector-wall {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tiles-tail .tile:last-child {
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+  .tiles-tail .tile:last-child p {
+    grid-column: 1 / -1;
+  }
+  .revival-check-grid,
+  .svc-trust-grid {
+    grid-template-columns: 1fr;
+  }
+  .revival-check .cinema-plan {
+    order: 2;
+    max-width: 440px;
+    transform: none;
+  }
+  .picker {
+    grid-template-columns: 1fr;
+  }
+  .picker-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .picker-bar {
+    position: static;
+  }
+  .spotlight-plan {
+    transform: none;
+  }
+}
+@media (max-width: 768px) {
+  .svc-facts-strip dl {
+    grid-template-columns: 1fr;
+  }
+  .svc-facts-strip dl > div,
+  .svc-facts-strip dl > div:first-child {
+    padding: 24px 0;
+    border-left: 0;
+    border-top: 1px solid var(--line);
+  }
+  .svc-facts-strip dl > div:first-child {
+    border-top: 0;
+  }
+  .svc-facts-strip dd {
+    max-width: none;
+  }
+}
+@media (max-width: 560px) {
+  .tiles,
+  .sector-wall,
+  .checklist ul,
+  .picker-grid {
+    grid-template-columns: 1fr;
+  }
+  .tile {
+    min-height: 0;
+    padding: 24px;
+  }
+  .tiles-tail .tile:last-child {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .tiles-tail .tile:last-child .ico {
+    margin-top: 20px;
+  }
+  .sector {
+    min-height: 200px;
+  }
+  .svc-card {
+    padding: 22px 20px 18px;
+  }
+  .svc-figure {
+    padding: 8px;
+    border-radius: 20px;
+  }
+  .checklist h2 {
+    font-size: clamp(2.1rem, 9.6vw, 2.7rem);
+  }
+  .checklist-foot .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .picker-total strong {
+    font-size: 2.1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .svc-figure,
+  .spotlight-plan,
+  .tile,
+  .tile::after,
+  .tile .ico,
+  .sector,
+  .sector .ico,
+  .pick,
+  .checklist label,
+  .check-box .ico,
+  .pick-mark .ico {
+    transition: none;
+  }
+  .svc-figure-ekaniflow .product-workflow__enquiry,
+  .svc-figure-ekaniflow .product-workflow__step,
+  .chatdemo.is-playing .msg {
+    animation: none;
+  }
+}
+/* Phones: each module is one compact row, name and note on the left, price on the right. */
+@media (max-width: 560px) {
+  .pick {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 14px;
+    row-gap: 4px;
+    padding: 16px 54px 16px 18px;
+  }
+  .pick > .ico {
+    display: none;
+  }
+  .pick-name {
+    grid-column: 1;
+    margin-top: 0;
+    font-size: 1.1rem;
+  }
+  .pick-text {
+    grid-column: 1;
+  }
+  .pick .price {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: grid;
+    justify-items: end;
+    align-self: center;
+    gap: 5px;
+    margin-top: 0;
+    white-space: nowrap;
+  }
+  .pick .price s {
+    margin-left: 0;
+  }
+  .pick-mark {
+    top: 50%;
+    right: 14px;
+    margin-top: -13px;
+  }
+}

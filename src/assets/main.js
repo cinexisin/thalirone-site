@@ -276,7 +276,7 @@
   // is animated, and the helper classes are removed once the movement has finished.
   if (!reduced.matches && "IntersectionObserver" in window) {
     const targets = document.querySelectorAll(
-      "main .sec-head, main .steps > li, main .cap, main .feature, main .pkg, main .story-copy, main .story-facts, main .story-figure, main .svc-facts, main .usp-top, main .cinema-art, main .benefit-cinema .copy, main .brand-group, main .faq, main .about-services article, main .voice, main .delivery-foot, main .panel, main .story-statement, main .cinema-epic .copy, main .cinema-plan",
+      "main .sec-head, main .steps > li, main .cap, main .feature, main .pkg, main .story-copy, main .story-facts, main .story-figure, main .svc-facts, main .usp-top, main .cinema-art, main .benefit-cinema .copy, main .brand-group, main .faq, main .about-services article, main .voice, main .delivery-foot, main .panel, main .story-statement, main .cinema-epic .copy, main .cinema-plan, main .tile, main .sector, main .svc-facts-strip dl > div, main .checklist, main .picker-grid > li, main .picker-bar, main .spotlight-plan",
     );
     const fold = window.innerHeight * 0.92;
     const pending = new Set();
@@ -328,6 +328,93 @@
       },
       { passive: true },
     );
+  }
+
+  // Cinema Revival: ticked rows of the checklist go into the WhatsApp message. With nothing
+  // ticked the button keeps its usual message.
+  const plural = (d, n) =>
+    !n ? d.none : n === 1 ? d.one : d.many.replace("{n}", String(n));
+  const checklist = document.querySelector("[data-checklist]");
+  if (checklist) {
+    const d = checklist.dataset;
+    const send = checklist.querySelector("[data-checklist-send]");
+    const count = checklist.querySelector(".checklist-count");
+    const boxes = [...checklist.querySelectorAll('input[type="checkbox"]')];
+    const update = () => {
+      const picked = boxes.filter((b) => b.checked).map((b) => b.value);
+      boxes.forEach((b) =>
+        b.closest("label").classList.toggle("is-on", b.checked),
+      );
+      count.textContent = plural(d, picked.length);
+      const text = picked.length
+        ? `${d.message}\n${d.line}${picked.join(", ")}`
+        : d.message;
+      send.href = `https://wa.me/${d.wa}?text=${encodeURIComponent(text)}`;
+    };
+    checklist.addEventListener("change", update);
+    update();
+  }
+
+  // Business Software: the picked modules and their listed prices, added up. The prices
+  // are the ones printed on each card; the WhatsApp message carries the same list.
+  const picker = document.querySelector("[data-picker]");
+  if (picker) {
+    const d = picker.dataset;
+    const boxes = [...picker.querySelectorAll('input[type="checkbox"]')];
+    const send = picker.querySelector("[data-picker-send]");
+    const label = send.querySelector("[data-picked]");
+    const count = picker.querySelector(".picker-count");
+    const total = picker.querySelector(".picker-total");
+    const bar = picker.querySelector(".picker-bar");
+    const money = (n) => `\u20b9${n.toLocaleString("en-IN")}${d.month}`;
+    const update = () => {
+      const picked = boxes.filter((b) => b.checked);
+      boxes.forEach((b) =>
+        b.closest("label").classList.toggle("is-on", b.checked),
+      );
+      const sum = picked.reduce((n, b) => n + Number(b.dataset.price), 0);
+      count.textContent = plural(d, picked.length);
+      total.hidden = !picked.length;
+      total.querySelector("strong").textContent = money(sum);
+      bar.classList.toggle(
+        "is-over",
+        picked.length > 0 && sum >= Number(d.bundle),
+      );
+      label.textContent = picked.length
+        ? label.dataset.picked
+        : label.dataset.default;
+      send.href = picked.length
+        ? `https://wa.me/${d.wa}?text=${encodeURIComponent(
+            [
+              d.message,
+              ...picked.map(
+                (b) => `- ${b.value} (${money(Number(b.dataset.price))})`,
+              ),
+              "",
+              d.end,
+            ].join("\n"),
+          )}`
+        : send.dataset.default;
+    };
+    picker.addEventListener("change", update);
+    update();
+  }
+
+  // Smart Home: the example conversation appears message by message when it is reached.
+  const chat = document.querySelector(".chatdemo");
+  if (chat && !reduced.matches && "IntersectionObserver" in window) {
+    chat.querySelectorAll(".msg").forEach((m, i) => {
+      m.style.animationDelay = `${200 + i * 380}ms`;
+    });
+    chat.classList.add("is-waiting");
+    new IntersectionObserver(
+      (entries, o) => {
+        if (!entries[0].isIntersecting) return;
+        chat.classList.replace("is-waiting", "is-playing");
+        o.disconnect();
+      },
+      { threshold: 0.25 },
+    ).observe(chat);
   }
 
   const form = document.getElementById("composer");

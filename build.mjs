@@ -26,6 +26,7 @@ import {
   PAYMENT,
   PREMIUM,
   ART_COPY,
+  DRAWING,
 } from "./src/config.mjs";
 import { paymentPage } from "./src/payment-page.mjs";
 import { configurationReady } from "./src/assets/payment.mjs";
@@ -207,7 +208,7 @@ function servicePanels() {
 }
 
 // Home cinema as a full-width dark scene, with the example speaker layout beside the words.
-function cinemaEpic(h, sh, revival, revivalFrom) {
+function cinemaEpic(h, sh, revival, revivalFrom, { explore = true } = {}) {
   const cin = sh.page.cinema;
   if (!cin) return "";
   return `<section class="cinema-epic" aria-labelledby="cin-h">
@@ -216,7 +217,7 @@ function cinemaEpic(h, sh, revival, revivalFrom) {
     <span class="scene-credit">${esc(ART_COPY.concept)}</span>
     <div class="wrap cinema-epic-grid">
       <div class="copy"><span class="eyebrow">${esc(h.cinemaEyebrow)}</span><h2 id="cin-h">${esc(cin.title)}</h2><p>${esc(cin.body)}</p><ul class="ticks">${cin.points.map((x) => `<li>${ICONS.check}<span>${esc(x)}</span></li>`).join("")}</ul>
-        <div class="benefit-links"><a class="link-arrow" href="${catUrl(sh)}">${esc(h.cinemaExplore)} ${ICONS.arrow}</a>${cin.link ? `<a class="link-arrow" href="${cin.link[0]}">${esc(cin.link[1])} ${ICONS.arrow}</a>` : ""}${revival && Number.isFinite(revivalFrom) ? `<a class="link-arrow" href="/services/#${revival.slug}">${esc(h.revivalFrom)} ${inr(revivalFrom)} ${ICONS.arrow}</a>` : ""}</div>
+        <div class="benefit-links">${explore ? `<a class="link-arrow" href="${catUrl(sh)}">${esc(h.cinemaExplore)} ${ICONS.arrow}</a>` : ""}${cin.link ? `<a class="link-arrow" href="${cin.link[0]}">${esc(cin.link[1])} ${ICONS.arrow}</a>` : ""}${revival && Number.isFinite(revivalFrom) ? `<a class="link-arrow" href="/services/#${revival.slug}">${esc(h.revivalFrom)} ${inr(revivalFrom)} ${ICONS.arrow}</a>` : ""}</div>
       </div>
       <figure class="cinema-plan"><figcaption><span class="eyebrow">${esc(UI.exampleCinema)}</span><span class="example-tag">${esc(UI.example)}</span></figcaption>${speakerLayout()}</figure>
     </div>
@@ -618,12 +619,7 @@ function servicesPage(pricing) {
   const blocks = CATEGORIES.map((c, i) => {
     const src = s.sources[c.slug] || {};
     const software = c.slug === "business-software";
-    const starts = software
-      ? s.softwareStart
-      : c.page.process?.[src.start]?.[1] || "";
-    const priced = software
-      ? `${s.softwarePriced} ${UI.moduleNote}`
-      : c.page.faq?.[src.priced]?.[1] || "";
+    const { starts, priced } = serviceFacts(c);
     const cards = [];
     if (s.projects[c.slug]) {
       const [label, title, description] = s.projects[c.slug];
@@ -677,85 +673,160 @@ ${blocks}
 ${reachBand()}`;
 }
 
+// How a service starts and how it is priced, in the words the process and the questions
+// already use. Shared by Services & prices and by each service page.
+function serviceFacts(c) {
+  const s = PREMIUM.services;
+  const src = s.sources[c.slug] || {};
+  const software = c.slug === "business-software";
+  return {
+    starts: software
+      ? s.softwareStart
+      : c.page.process?.[src.start]?.[1] || "",
+    priced: software
+      ? `${s.softwarePriced} ${UI.moduleNote}`
+      : c.page.faq?.[src.priced]?.[1] || "",
+  };
+}
+
+// The opening of a service page. Edge to edge like the home page: a photograph where we
+// have one, a deep-green drawing sheet with the example drawing where we do not. Beside
+// the headline sits whatever a buyer of that service looks for first.
+function svcHero(c) {
+  const p = c.page;
+  const sp = PREMIUM.servicePage;
+  const words = p.h1.split(" ");
+  const n = sp.heroBreak[c.slug] || Math.ceil(words.length / 2);
+  const photo = { floorplan: livingScene, revival: cinemaScene }[c.illustration];
+  const fixed = SHOP.services.filter(
+    (x) => x.href.startsWith(catUrl(c)) && x.priceInr !== null,
+  );
+  let aside;
+  if (!photo)
+    aside = `<div class="svc-figure svc-figure-${esc(c.illustration)}">${serviceArt(c, { eager: true })}</div>`;
+  else if (fixed.length)
+    aside = `<div class="svc-card svc-prices"><span class="eyebrow">${esc(sp.fixedLabel)}</span><ul>${fixed.map((x) => `<li><div><strong>${esc(x.title)}</strong><span>${esc(x.label)}</span></div><p>${inr(x.priceInr)}<small>${esc(x.priceUnit)}</small></p></li>`).join("")}</ul><a class="link-arrow" href="/services/#${esc(c.slug)}">${esc(PREMIUM.home.delivery.pricesLink)} ${ICONS.arrow}</a><p class="fine">${esc(SHOP.serviceTaxNote)}</p></div>`;
+  else
+    aside = `<div class="svc-card svc-glance"><span class="eyebrow">${esc(PREMIUM.services.whatYouGet)}</span><ul class="ticks">${c.card.bullets.map((x) => `<li>${ICONS.check}<span>${esc(x)}</span></li>`).join("")}</ul></div>`;
+  return `<section class="lux-hero svc-hero svc-hero-${esc(c.slug)}"><div class="lux-frame svc-frame${photo ? "" : " svc-frame-plain"}">
+    ${photo ? `<div class="lux-media">${photo(undefined, { layout: "stage", eager: true })}</div><div class="lux-glow" aria-hidden="true"></div><div class="lux-shade" aria-hidden="true"></div><span class="scene-credit">${esc(ART_COPY.concept)}</span>` : '<div class="svc-ground" aria-hidden="true"></div>'}
+    <div class="wrap lux-grid">
+      <div class="lux-copy"><span class="eyebrow">${esc(p.eyebrow)}</span><h1>${esc(words.slice(0, n).join(" "))} <br><em>${esc(words.slice(n).join(" "))}</em></h1><p class="lede">${esc(p.lede)}</p>
+        <div class="btns">${waBtn(c.cta.wa, c.cta.label, "gold")}${p.pricingUrl ? `<a class="btn ghost" href="${p.pricingUrl}" target="_blank" rel="noopener">${esc(COPY.seePricing)}</a>` : ""}</div>
+        ${p.signInUrl ? `<p class="cta-note">${esc(COPY.alreadyCustomer)} <a href="${p.signInUrl}" target="_blank" rel="noopener">${esc(COPY.signIn)}</a></p>` : ""}
+      </div>
+      <div class="lux-side svc-side">${aside}</div>
+    </div>
+  </div></section>`;
+}
+
+// Three answers before the detail: how it starts, how it is priced, where we work.
+function svcFactsStrip(c) {
+  const s = PREMIUM.services;
+  const { starts, priced } = serviceFacts(c);
+  const facts = [
+    [s.howStarts, starts],
+    [s.howPriced, priced],
+    [COPY.cover, `${SITE.serviceArea}.`],
+  ];
+  return `<section class="svc-facts-strip" aria-label="${esc(PREMIUM.servicePage.glanceLabel)}"><div class="wrap"><dl>${facts.map(([k, v], i) => `<div><dt><span aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl></div></section>`;
+}
+
+// What a service covers, as numbered tiles that turn deep green under the pointer.
+const tiles = (items) =>
+  `<div class="tiles${items.length % 3 === 1 ? " tiles-tail" : ""}">${items.map(([ic, h, t], i) => `<article class="tile"><span class="tile-number" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span>${ICONS[ic] || ICONS.check}<h3>${esc(h)}</h3><p>${esc(t)}</p></article>`).join("")}</div>`;
+
+// Cinema Revival: the checklist is a real one. Ticking a row adds it to the WhatsApp
+// message; with nothing ticked (or without JavaScript) the button sends the usual message.
+function revivalCheck(c) {
+  const k = PREMIUM.servicePage.check;
+  return `<section class="band revival-check" aria-labelledby="check-h"><div class="wrap revival-check-grid">
+    <figure class="cinema-plan"><figcaption><span class="eyebrow">${esc(UI.exampleCinema)}</span><span class="example-tag">${esc(UI.example)}</span></figcaption>${speakerLayout()}</figure>
+    <div class="checklist" data-checklist data-wa="${SITE.whatsapp}" data-message="${esc(c.cta.wa)}" data-line="${esc(k.messageLine)}" data-none="${esc(k.none)}" data-one="${esc(k.one)}" data-many="${esc(k.many)}">
+      <span class="eyebrow">${esc(DRAWING.revivalTitle)}</span><h2 id="check-h">${esc(k.title)}</h2><p class="checklist-lede">${esc(k.prompt)}</p>
+      <ul>${DRAWING.revivalRows.map(([h, t]) => `<li><label><input type="checkbox" value="${esc(h)}"><span class="check-box" aria-hidden="true">${ICONS.check}</span><span class="check-text"><b>${esc(h)}</b><span>${esc(t)}</span></span></label></li>`).join("")}</ul>
+      <div class="checklist-foot"><p class="checklist-count" aria-live="polite">${esc(k.none)}</p><a class="btn gold" data-checklist-send href="${esc(wa(c.cta.wa))}" target="_blank" rel="noopener">${WA_ICON}<span>${esc(c.cta.label)}</span></a></div>
+      <p class="fine">${esc(DRAWING.revivalNote)}</p>
+    </div>
+  </div></section>`;
+}
+
+// Business Software: every module with its listed price, as a list the visitor can pick
+// from. The bar adds up the listed prices of the picks and puts them in the WhatsApp message.
+function modulePicker(c, pricing) {
+  const p = c.page;
+  const k = PREMIUM.servicePage.picker;
+  const icons = ["chat", "globe", "plan", "spark", "dial", "gate", "curtain", "shield", "remote", "bulb"];
+  return `<section class="band picker-section" id="features" aria-labelledby="m-h"><div class="wrap">
+  <div class="sec-head" id="pricing"><span class="eyebrow">${esc(UI.moduleEyebrow)}</span><h2 id="m-h">${esc(p.featuresTitle)}</h2><p class="muted">${esc(UI.moduleNote)} ${esc(k.prompt)}</p></div>
+  <div class="picker" data-picker data-wa="${SITE.whatsapp}" data-message="${esc(k.message)}" data-end="${esc(k.messageEnd)}" data-none="${esc(k.none)}" data-one="${esc(k.one)}" data-many="${esc(k.many)}" data-month="${esc(UI.month)}" data-bundle="${Number(pricing.bundleFrom)}">
+    <ul class="picker-grid">${pricing.modules.map(([n, t, price, orig], i) => `<li><label class="pick"><input type="checkbox" value="${esc(n)}" data-price="${Number(price)}"><span class="pick-mark" aria-hidden="true">${ICONS.check}</span>${ICONS[icons[i % 10]]}<span class="pick-name">${esc(n)}</span><span class="pick-text">${esc(t)}</span><span class="price">${inr(price)}<small>${esc(UI.month)}</small>${orig && orig > price ? `<s>${inr(orig)}</s>` : ""}</span></label></li>`).join("")}</ul>
+    <aside class="picker-bar">
+      <div class="picker-sum" aria-live="polite"><span class="picker-count">${esc(k.none)}</span><p class="picker-total" hidden><span>${esc(k.total)}</span><strong></strong></p></div>
+      <div class="picker-bundle"><span class="eyebrow">${esc(UI.bundleNote)}</span><p><strong>${esc(UI.bundleTitle)}</strong><span>${esc(UI.from)} ${inr(pricing.bundleFrom)}<small>${esc(UI.month)}</small></span></p></div>
+      <a class="btn gold" data-picker-send data-default="${esc(wa(c.cta.wa))}" href="${esc(wa(c.cta.wa))}" target="_blank" rel="noopener">${WA_ICON}<span data-default="${esc(c.cta.label)}" data-picked="${esc(k.cta)}">${esc(c.cta.label)}</span></a>
+    </aside>
+  </div>
+  <p class="price-note">${esc(SHOP.taxNote)} ${esc(UI.pricingSource)} <a href="${p.pricingUrl}" target="_blank" rel="noopener">${esc(UI.pricingSourceLabel)}</a>. ${esc(UI.annualNote)}</p>
+</div></section>`;
+}
+
 function categoryPage(c, pricing) {
   const p = c.page;
-  const art = `<div class="plate a scene-plate">${serviceArt(c, { eager: true })}</div>`;
+  const software = c.slug === "business-software";
+  const revival = CATEGORIES.find((x) => x.slug === "cinema-revival");
   const sections = [
     ...(p.sectors ? [["sectors", DESIGN.sectors]] : []),
-    ...(p.features || c.slug === "business-software"
-      ? [["features", UI.features]]
-      : []),
-    ...(c.slug === "business-software"
-      ? [
-          ["pricing", UI.pricing],
-          ["how-it-works", UI.how],
-        ]
-      : p.process
-        ? [["how-it-works", UI.how]]
-        : []),
+    ...(p.features || software ? [["features", UI.features]] : []),
+    ...(software ? [["pricing", UI.pricing]] : []),
+    ...(p.process ? [["how-it-works", UI.how]] : []),
     ...(p.faq ? [["faq", UI.faq]] : []),
   ];
-  let s = `
-<section class="hero page-hero">
-  <div class="wrap">
-    <div class="hero-copy">
-      <span class="eyebrow">${esc(p.eyebrow)}</span>
-      <h1>${esc(p.h1)}</h1>
-      <p class="lede">${esc(p.lede)}</p>
-      <div class="btns">${waBtn(c.cta.wa, c.cta.label)}${p.pricingUrl ? `<a class="btn ghost" href="${p.pricingUrl}" target="_blank" rel="noopener">${esc(COPY.seePricing)}</a>` : ""}</div>
-      ${p.signInUrl ? `<p class="contact-line"><span>${esc(COPY.alreadyCustomer)} <a href="${p.signInUrl}" target="_blank" rel="noopener">${esc(COPY.signIn)}</a></span></p>` : ""}
-    </div>
-    <div class="hero-art">${art}</div>
-  </div>
-</section>
-<nav class="page-nav" aria-label="${esc(UI.pageNav)}"><div class="wrap">${sections.map(([id, label]) => `<a href="#${id}">${esc(label)}</a>`).join("")}<a class="page-nav-cta" href="${esc(wa(c.cta.wa))}" target="_blank" rel="noopener">${esc(c.cta.shortLabel || c.cta.label)} ${ICONS.arrow}</a></div></nav>`;
+  const sectorIcons = ["office", "hospital", "campus", "stage", "rings", "hotel"];
+  let s = `${svcHero(c)}
+<nav class="page-nav" aria-label="${esc(UI.pageNav)}"><div class="wrap">${sections.map(([id, label]) => `<a href="#${id}">${esc(label)}</a>`).join("")}<a class="page-nav-cta" href="${esc(wa(c.cta.wa))}" target="_blank" rel="noopener">${esc(c.cta.shortLabel || c.cta.label)} ${ICONS.arrow}</a></div></nav>
+${svcFactsStrip(c)}`;
   if (p.sectors)
-    s += `<section class="band sectors-section" id="sectors" aria-labelledby="sectors-h"><div class="wrap"><div class="sec-head editorial-head"><span class="eyebrow">${esc(DESIGN.sectors)}</span><h2 id="sectors-h">${esc(p.sectorsTitle)}</h2><p>${esc(p.sectorsIntro)}</p></div><div class="sectors-grid">${p.sectors.map(([h, t], i) => `<article><span class="sector-number" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><h3>${esc(h)}</h3><p>${esc(t)}</p></article>`).join("")}</div></div></section>`;
-  if (c.illustration === "revival")
-    s += `<section class="revival-detail band"><div class="wrap split"><div class="art">${speakerLayout()}</div>${ILLUSTRATIONS.revival()}</div></section>`;
+    s += `<section class="band sectors-section" id="sectors" aria-labelledby="sectors-h"><div class="wrap"><div class="sec-head editorial-head"><span class="eyebrow">${esc(DESIGN.sectors)}</span><h2 id="sectors-h">${esc(p.sectorsTitle)}</h2><p>${esc(p.sectorsIntro)}</p></div><div class="sector-wall">${p.sectors.map(([h, t], i) => `<article class="sector">${ICONS[sectorIcons[i]] || ""}<span class="sector-number" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><h3>${esc(h)}</h3><p>${esc(t)}</p></article>`).join("")}</div></div></section>`;
+  if (c.illustration === "revival") s += revivalCheck(c);
   if (p.usp) s += uspBlock(p.usp);
   if (p.features)
     s += `
-<section class="band cream" id="features" aria-labelledby="f-h"><div class="wrap">
+<section class="band tiles-section" id="features" aria-labelledby="f-h"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">${esc(c.name)}</span><h2 id="f-h">${esc(p.featuresTitle)}</h2></div>
-  <div class="features">${p.features.map(([ic, h, t]) => `<div class="feature">${ICONS[ic] || ""}<h3>${esc(h)}</h3><p>${esc(t)}</p></div>`).join("")}</div>
+  ${tiles(p.features)}
 </div></section>`;
-  if (c.slug === "business-software")
-    s += `
-<section class="band cream pricing" id="features" aria-labelledby="m-h"><div class="wrap">
-  <div class="sec-head" id="pricing"><span class="eyebrow">${esc(UI.moduleEyebrow)}</span><h2 id="m-h">${esc(p.featuresTitle)}</h2><p class="muted">${esc(UI.moduleNote)}</p></div>
-  <div class="bundle"><div>${ICONS.plan}<span class="eyebrow">${esc(UI.bundleNote)}</span><h3>${esc(UI.bundleTitle)}</h3></div><p class="bundle-price"><span>${esc(UI.from)}</span> ${inr(pricing.bundleFrom)}<small>${esc(UI.month)}</small></p>${waBtn(c.cta.wa, c.cta.label)}</div>
-  <div class="modules">${pricing.modules.map(([n, t, price, orig], i) => `<div class="module">${ICONS[["chat", "globe", "plan", "spark", "dial", "gate", "curtain", "shield", "remote", "bulb"][i % 10]]}<h3>${esc(n)}</h3><p>${esc(t)}</p><span class="price">${inr(price)}<small>${esc(UI.month)}</small>${orig && orig > price ? `<s>${inr(orig)}</s>` : ""}</span></div>`).join("")}</div>
-  <p class="price-note">${esc(UI.pricingSource)} <a href="${p.pricingUrl}" target="_blank" rel="noopener">${esc(UI.pricingSourceLabel)}</a>. ${esc(UI.annualNote)}</p>
-</div></section>
-<section class="band workflow" id="how-it-works" aria-labelledby="workflow-h"><div class="wrap"><div class="sec-head"><span class="eyebrow">${esc(UI.how)}</span><h2 id="workflow-h">${esc(p.h1)}</h2></div>${productWorkflow(DESIGN.product)}</div></section>
-<section class="band" aria-labelledby="who-h"><div class="wrap split">
+  if (software)
+    s += `${modulePicker(c, pricing)}
+<section class="band cream audience" aria-labelledby="who-h"><div class="wrap split">
   <div class="copy"><span class="eyebrow">${esc(COPY.builtFor)}</span><h2 id="who-h">${esc(COPY.audienceTitle)}</h2><p class="muted">${esc(COPY.audienceBody)}</p><div class="pill-row">${p.audience.map((x) => `<span class="pill">${esc(x)}</span>`).join("")}</div></div>
   <div class="copy"><span class="eyebrow">${esc(COPY.languages)}</span><h3>${esc(COPY.languagesTitle)}</h3><div class="pill-row">${p.languages.map((x) => `<span class="pill">${esc(x)}</span>`).join("")}</div><p class="muted" style="font-size:.92rem">${esc(COPY.webLanguage)}</p></div>
 </div></section>
-<section class="band cream tight" aria-labelledby="t-h"><div class="wrap">
+<section class="band benefit-delivery svc-trust" aria-labelledby="t-h"><div class="wrap svc-trust-grid">
   <div class="sec-head"><span class="eyebrow">${esc(COPY.data)}</span><h2 id="t-h">${esc(COPY.dataTitle)}</h2></div>
-  <ul class="ticks" style="max-width:46rem">${p.trust.map(([x]) => `<li>${ICONS.shield}<span>${esc(x)}</span></li>`).join("")}</ul>
+  <ul class="ticks">${p.trust.map(([x]) => `<li>${ICONS.shield}<span>${esc(x)}</span></li>`).join("")}</ul>
 </div></section>`;
   if (p.spotlight)
     s += `
-<section class="band" aria-labelledby="sp-h"><div class="wrap split">
+<section class="band cream spotlight" aria-labelledby="sp-h"><div class="wrap split">
   <div class="copy"><span class="eyebrow">${esc(p.spotlight.eyebrow)}</span><h2 id="sp-h">${esc(p.spotlight.title)}</h2>${p.spotlight.body.map((x) => `<p class="muted">${esc(x)}</p>`).join("")}</div>
-  <div class="art">${ILLUSTRATIONS.floorplan()}</div>
+  <div class="art spotlight-plan">${ILLUSTRATIONS.floorplan()}</div>
 </div></section>`;
   if (p.cinema)
-    s += `
-<section class="band cream" aria-labelledby="cin-h"><div class="wrap split">
-  <div class="cinema-art"><div class="scene-plate">${cinemaScene(undefined, { layout: "detail" })}</div><details class="diagram-detail"><summary>${esc(UI.exampleCinema)}</summary>${speakerLayout()}</details></div>
-  <div class="copy"><span class="eyebrow">${esc(p.cinema.eyebrow)}</span><h2 id="cin-h">${esc(p.cinema.title)}</h2><p class="muted">${esc(p.cinema.body)}</p><ul class="ticks">${p.cinema.points.map((x) => `<li>${ICONS.check}<span>${esc(x)}</span></li>`).join("")}</ul>${p.cinema.link ? `<a class="link-arrow" href="${p.cinema.link[0]}">${esc(p.cinema.link[1])} ${ICONS.arrow}</a>` : ""}</div>
-</div></section>`;
+    s += cinemaEpic(
+      PREMIUM.home,
+      c,
+      revival,
+      revivalFrom,
+      { explore: false },
+    );
   if (p.process)
     s += `
-<section class="band process" id="how-it-works" aria-labelledby="pr-h"><div class="wrap">
+<section class="band benefit-delivery svc-process" id="how-it-works" aria-labelledby="pr-h"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">${esc(COPY.how)}</span><h2 id="pr-h">${esc(p.processTitle || COPY.processTitle)}</h2></div>
-  <ol class="steps">${p.process.map(([h, t]) => `<li><h3>${esc(h)}</h3><p>${esc(t)}</p></li>`).join("")}</ol>
+  ${stepsList(p.process)}
 </div></section>`;
-  if (p.brands) s += brandsBlock(p.brands, "br-h");
+  if (p.brands) s += brandMarquee(p.brands);
   if (p.faq)
     s += `
 <section class="band faq-section" id="faq" aria-labelledby="faq-h"><div class="wrap">

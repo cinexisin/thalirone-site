@@ -1454,6 +1454,39 @@ export const DESIGN = {
 // already approved elsewhere in this file or in docs/CLAIMS_RULEBOOK.md; the pull request
 // lists each new string under "Copy changes" for the owner.
 export const PREMIUM = {
+  // The four service pages. heroBreak says after how many words of the page's own headline
+  // the gold line starts. The rest is the wording of the tick list on Cinema Revival and of
+  // the module picker on Business Software.
+  servicePage: {
+    heroBreak: {
+      "smart-home-cinema": 3,
+      "cinema-revival": 2,
+      "commercial-audio": 3,
+      "business-software": 3,
+    },
+    glanceLabel: "At a glance",
+    fixedLabel: "Fixed-price starting points",
+    check: {
+      title: "What is bothering you?",
+      prompt: "Tick what applies. Your ticks go into the WhatsApp message.",
+      none: "Nothing ticked yet",
+      one: "1 ticked",
+      many: "{n} ticked",
+      messageLine: "From the checklist: ",
+    },
+    picker: {
+      prompt: "Tap the modules you need.",
+      none: "No modules picked yet",
+      one: "1 module picked",
+      many: "{n} modules picked",
+      total: "Listed prices added up",
+      cta: "Ask about these modules",
+      message:
+        "Hi Thalir Innovations! I'd like to ask about these EKANI modules:",
+      messageEnd:
+        "Please confirm the plan, user limits, applicable charges, GST and total before payment.\nBusiness name: ",
+    },
+  },
   nav: {
     services: "Services",
     servicesAll: "All services & prices",
