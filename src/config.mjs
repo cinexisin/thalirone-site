@@ -766,8 +766,10 @@ export const UI = {
   continue: "Continue on WhatsApp",
   formNote: "This opens WhatsApp with your message ready to send to",
   formNoteEnd: ". Nothing is sent until you press send.",
+  privacyFormWhatsApp:
+    "The contact form doesn't send anything to us by itself. It prepares a WhatsApp message on your device, and nothing is sent unless you press send in WhatsApp.",
   privacyWebsite:
-    "thalirone.com doesn't use cookies, analytics or advertising trackers. Fonts are hosted on this website; no font requests are sent to Google Fonts. The contact form doesn't send anything to us by itself. It prepares a WhatsApp message on your device, and nothing is sent unless you press send in WhatsApp." + (PAYMENT.enabled ? " The restricted payment verification page uses this browser tab’s session storage for its temporary access code and request reference so you can check the payment when you return. You can clear that session on the payment page; it is not used for advertising or analytics." : ""),
+    "thalirone.com doesn't use cookies, analytics or advertising trackers. Fonts are hosted on this website; no font requests are sent to Google Fonts." + (PAYMENT.enabled ? " The restricted payment verification page uses this browser tab’s session storage for its temporary access code and request reference so you can check the payment when you return. You can clear that session on the payment page; it is not used for advertising or analytics." : ""),
   moduleEyebrow: "EKANI modules",
   moduleNote:
     "Each module includes up to 3 users. Or get every module with EKANI One.",
@@ -1453,6 +1455,32 @@ export const DESIGN = {
 // about/services/contact pages, search, launch, growth). Every sentence here restates a fact
 // already approved elsewhere in this file or in docs/CLAIMS_RULEBOOK.md; the pull request
 // lists each new string under "Copy changes" for the owner.
+// The enquiry form. "Send enquiry" files the form in EKANI, our own CRM, through its public
+// website-enquiry entry, which accepts this site only (no key in the page). "Continue on
+// WhatsApp" stays beside it and is what the page falls back to if sending fails.
+// Set enabled to false to go back to a WhatsApp-only form; the privacy page follows.
+export const FORMS = {
+  enabled: true,
+  endpoint: "https://api.ekanicrm.com/v1/public/website-enquiry/thalir",
+  phoneLabel: "Phone / WhatsApp number",
+  phonePlaceholder: "10-digit mobile number",
+  phoneError: "Please enter a phone number we can reach you on.",
+  send: "Send enquiry",
+  sending: "Sending",
+  note: "Send enquiry saves your name, number, area and message in our customer system so our team can reply. Continue on WhatsApp sends nothing from this page: it opens WhatsApp with your message ready.",
+  sent: "Thank you. Your enquiry has reached our team.",
+  sentLink: "Send it on WhatsApp as well",
+  failed:
+    "We could not send this from the page. Please send it on WhatsApp instead; your message is ready.",
+  failedPhone:
+    "That phone number does not look right. Please check it and send again.",
+  honeypotLabel: "Leave this field empty",
+  privacyForm:
+    "The enquiry form has two buttons. Send enquiry sends your name, phone number, area and message to our customer system (EKANI, our own software) so our team can reply and follow up. Continue on WhatsApp sends nothing from this website: it prepares a WhatsApp message on your device, and nothing is sent unless you press send in WhatsApp.",
+  privacyUpdated: "2026-12-08",
+  privacyUpdatedLabel: "8 December 2026",
+};
+
 export const PREMIUM = {
   // The four service pages. heroBreak says after how many words of the page's own headline
   // the gold line starts. The rest is the wording of the tick list on Cinema Revival and of

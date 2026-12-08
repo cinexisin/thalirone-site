@@ -417,44 +417,143 @@
     ).observe(chat);
   }
 
+  // The enquiry form. "Send enquiry" files it in our customer system; "Continue on WhatsApp"
+  // only prepares a message on this device. If sending fails for any reason the prepared
+  // WhatsApp message is offered instead, so an enquiry is never lost. A build without a
+  // sending address keeps the single WhatsApp button.
   const form = document.getElementById("composer");
   if (form) {
-    const error = form.querySelector("#name-error");
+    const d = form.dataset;
+    const field = (name) => form.elements[name];
+    const value = (name) => (field(name) ? field(name).value.trim() : "");
+    const nameError = form.querySelector("#name-error");
+    const phoneError = form.querySelector("#phone-error");
     const result = form.querySelector(".form-result");
+    const status = result.querySelector("[role=status]");
     const handoff = result.querySelector("a");
+    const handoffText = handoff.firstChild;
+    const sendButton = form.querySelector("[data-send]");
+    const waButton = form.querySelector("[data-whatsapp]");
+    let enquiryId = null;
+    let sending = false;
     form.hidden = false;
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const value = (name) => form.elements[name].value.trim();
-      if (!value("name")) {
-        error.hidden = false;
-        form.elements.name.setAttribute("aria-invalid", "true");
-        form.elements.name.focus();
-        return;
-      }
-      const lines = [
-        form.dataset.greeting,
-        form.dataset.namePrefix + value("name"),
-      ];
-      if (value("area")) lines.push(form.dataset.areaPrefix + value("area"));
-      lines.push(form.dataset.topicPrefix + value("topic"));
+
+    const flag = (input, error, on) => {
+      error.hidden = !on;
+      if (on) input.setAttribute("aria-invalid", "true");
+      else input.removeAttribute("aria-invalid");
+    };
+    const needName = () => {
+      if (value("name")) return false;
+      flag(field("name"), nameError, true);
+      field("name").focus();
+      return true;
+    };
+    const whatsappLink = () => {
+      const lines = [d.greeting, d.namePrefix + value("name")];
+      if (value("area")) lines.push(d.areaPrefix + value("area"));
+      lines.push(d.topicPrefix + value("topic"));
       if (value("msg")) lines.push("", value("msg"));
-      handoff.href = `https://wa.me/${form.dataset.wa}?text=${encodeURIComponent(lines.join("\n"))}`;
+      return `https://wa.me/${d.wa}?text=${encodeURIComponent(lines.join("\n"))}`;
+    };
+    const show = (text, linkText, state) => {
+      status.textContent = text;
+      handoff.hidden = !linkText;
+      if (linkText) {
+        handoffText.textContent = `${linkText} `;
+        handoff.href = whatsappLink();
+      }
+      result.dataset.state = state;
       result.hidden = false;
+    };
+    const openWhatsApp = () => {
+      if (needName()) return;
+      show(d.handoff || status.textContent, d.open || handoffText.textContent.trim(), "whatsapp");
       // Native link activation preserves noopener without the false "blocked"
       // result that window.open(..., 'noopener') can return on a successful open.
       handoff.click();
+    };
+    const newId = () =>
+      crypto.randomUUID
+        ? crypto.randomUUID()
+        : "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) =>
+            (
+              Number(c) ^
+              (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (Number(c) / 4)))
+            ).toString(16),
+          );
+    const send = async () => {
+      if (sending || needName()) return;
+      if (value("phone").replace(/\D/g, "").length < 10) {
+        flag(field("phone"), phoneError, true);
+        field("phone").focus();
+        return;
+      }
+      sending = true;
+      enquiryId = enquiryId || newId();
+      const label = sendButton.querySelector("span");
+      const idle = label.textContent;
+      label.textContent = d.sending;
+      sendButton.disabled = true;
+      result.hidden = true;
+      const stop = new AbortController();
+      const timer = setTimeout(() => stop.abort(), 12000);
+      let code = 0;
+      try {
+        const response = await fetch(d.endpoint, {
+          method: "POST",
+          mode: "cors",
+          credentials: "omit",
+          headers: { "Content-Type": "application/json" },
+          signal: stop.signal,
+          body: JSON.stringify({
+            id: enquiryId,
+            name: value("name"),
+            phone: value("phone"),
+            area: value("area") || undefined,
+            topic: value("topic") || undefined,
+            message: value("msg") || undefined,
+            page: location.pathname,
+            website: value("website") || undefined,
+          }),
+        });
+        code = response.status;
+      } catch {
+        code = 0;
+      }
+      clearTimeout(timer);
+      sending = false;
+      label.textContent = idle;
+      sendButton.disabled = false;
+      if (code === 201 || code === 200) {
+        enquiryId = null;
+        show(d.sent, d.sentLink, "sent");
+      } else if (code === 400) {
+        show(d.failedPhone, "", "failed");
+        flag(field("phone"), phoneError, true);
+        field("phone").focus();
+      } else show(d.failed, d.open, "failed");
+    };
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (d.endpoint) send();
+      else openWhatsApp();
     });
+    if (waButton) waButton.addEventListener("click", openWhatsApp);
     form.addEventListener("input", () => {
       result.hidden = true;
     });
-    form.elements.name.addEventListener("input", () => {
-      error.hidden = true;
-      form.elements.name.removeAttribute("aria-invalid");
-    });
-    form.elements.topic.addEventListener("change", () => {
-      form.elements.msg.placeholder =
-        form.elements.topic.selectedOptions[0].dataset.hint || "";
+    field("name").addEventListener("input", () =>
+      flag(field("name"), nameError, false),
+    );
+    if (field("phone"))
+      field("phone").addEventListener("input", () =>
+        flag(field("phone"), phoneError, false),
+      );
+    field("topic").addEventListener("change", () => {
+      field("msg").placeholder =
+        field("topic").selectedOptions[0].dataset.hint || "";
       result.hidden = true;
     });
   }

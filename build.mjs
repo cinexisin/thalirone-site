@@ -27,6 +27,7 @@ import {
   PREMIUM,
   ART_COPY,
   DRAWING,
+  FORMS,
 } from "./src/config.mjs";
 import { paymentPage } from "./src/payment-page.mjs";
 import { configurationReady } from "./src/assets/payment.mjs";
@@ -465,6 +466,12 @@ ${mobileAction(current, path)}
 }
 
 // ---------- shared blocks ----------
+// Where "Send enquiry" posts. A local preview can point it at a local API with
+// THALIR_FORMS_ENDPOINT; never commit a build made that way.
+const FORMS_ENDPOINT = FORMS.enabled
+  ? process.env.THALIR_FORMS_ENDPOINT || FORMS.endpoint
+  : "";
+
 function composer(preselect = "") {
   const hint =
     CATEGORIES.find((c) => c.slug === preselect)?.composerHint ??
@@ -474,16 +481,24 @@ function composer(preselect = "") {
     (c) =>
       `<option value="${esc(c.name)}" data-hint="${esc(c.composerHint)}"${preselect === c.slug ? " selected" : ""}>${esc(c.name)}</option>`,
   ).join("");
+  const direct = Boolean(FORMS_ENDPOINT);
   return `<noscript><p class="no-script">${esc(UI.noScript)} ${waBtn(WA_GENERAL, UI.whatsapp)}</p></noscript>
-  <form class="composer" id="composer" data-wa="${SITE.whatsapp}" data-greeting="${esc(UI.formGreeting)}" data-name-prefix="${esc(UI.namePrefix)}" data-area-prefix="${esc(UI.areaPrefix)}" data-topic-prefix="${esc(UI.topicPrefix)}" hidden novalidate>
+  <form class="composer" id="composer" data-wa="${SITE.whatsapp}" data-greeting="${esc(UI.formGreeting)}" data-name-prefix="${esc(UI.namePrefix)}" data-area-prefix="${esc(UI.areaPrefix)}" data-topic-prefix="${esc(UI.topicPrefix)}"${direct ? ` data-endpoint="${esc(FORMS_ENDPOINT)}" data-sending="${esc(FORMS.sending)}" data-sent="${esc(FORMS.sent)}" data-sent-link="${esc(FORMS.sentLink)}" data-failed="${esc(FORMS.failed)}" data-failed-phone="${esc(FORMS.failedPhone)}" data-handoff="${esc(UI.handoff)}" data-open="${esc(UI.openMessage)}"` : ""} hidden novalidate>
   <div class="row">
     <label for="c-name">${esc(UI.nameLabel)}<input id="c-name" name="name" autocomplete="name" maxlength="120" required aria-describedby="name-error"><span class="field-error" id="name-error" hidden>${esc(UI.nameError)}</span></label>
     <label for="c-area">${esc(UI.areaLabel)}<input id="c-area" name="area" autocomplete="address-level2" maxlength="200" placeholder="${esc(UI.areaPlaceholder)}"></label>
   </div>
+  ${direct ? `<label for="c-phone">${esc(FORMS.phoneLabel)}<input id="c-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="${esc(FORMS.phonePlaceholder)}" aria-describedby="phone-error"><span class="field-error" id="phone-error" hidden>${esc(FORMS.phoneError)}</span></label>
+  <div class="composer-trap" aria-hidden="true"><label for="c-website">${esc(FORMS.honeypotLabel)}<input id="c-website" name="website" tabindex="-1" autocomplete="off"></label></div>` : ""}
   <label for="c-topic">${esc(UI.topicLabel)}<select id="c-topic" name="topic">${opts}<option value="${esc(UI.otherTopic)}">${esc(UI.otherTopic)}</option></select></label>
   <label for="c-msg">${esc(UI.messageLabel)}<textarea id="c-msg" name="msg" maxlength="3000" placeholder="${esc(hint)}"></textarea></label>
-  <button class="btn" type="submit">${WA_ICON}<span>${esc(UI.continue)}</span></button>
-  <p class="fine">${esc(UI.formNote)} ${esc(SITE.whatsappDisplay)}${esc(UI.formNoteEnd)}</p>
+  ${
+    direct
+      ? `<div class="composer-actions"><button class="btn" type="submit" data-send><span>${esc(FORMS.send)}</span></button><button class="btn ghost" type="button" data-whatsapp>${WA_ICON}<span>${esc(UI.continue)}</span></button></div>
+  <p class="fine">${esc(FORMS.note)}</p>`
+      : `<button class="btn" type="submit">${WA_ICON}<span>${esc(UI.continue)}</span></button>
+  <p class="fine">${esc(UI.formNote)} ${esc(SITE.whatsappDisplay)}${esc(UI.formNoteEnd)}</p>`
+  }
   <div class="form-result" hidden><p role="status">${esc(UI.handoff)}</p><a class="link-arrow" href="${esc(wa(WA_GENERAL))}" target="_blank" rel="noopener">${esc(UI.openMessage)} ${ICONS.arrow}</a></div>
 </form>`;
 }
@@ -971,9 +986,10 @@ function privacyPage() {
   return `<section class="band privacy"><div class="wrap prose">
   <span class="eyebrow">${esc(COPY.privacy)}</span>
   <h1 style="font-size:2.2rem">${esc(COPY.privacyTitle)}</h1>
-  <p class="muted">${esc(COPY.lastUpdated)} <time datetime="${BUSINESS_INFO.updated}">${esc(BUSINESS_INFO.updatedLabel)}</time></p>
+  <p class="muted">${esc(COPY.lastUpdated)} <time datetime="${FORMS_ENDPOINT ? FORMS.privacyUpdated : BUSINESS_INFO.updated}">${esc(FORMS_ENDPOINT ? FORMS.privacyUpdatedLabel : BUSINESS_INFO.updatedLabel)}</time></p>
   <h2>${esc(COPY.privacySite)}</h2>
   <p>${esc(UI.privacyWebsite)}</p>
+  <p>${esc(FORMS_ENDPOINT ? FORMS.privacyForm : UI.privacyFormWhatsApp)}</p>
   <h2>${esc(COPY.privacyMessage)}</h2>
   <p>${esc(COPY.privacyMessagePrefix)} ${esc(SITE.whatsappDisplay)} ${esc(COPY.privacyMessageBody)}</p>
   <h2>${esc(COPY.privacyShare)}</h2>

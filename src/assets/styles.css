@@ -7080,3 +7080,39 @@ h3 {
     margin-top: -13px;
   }
 }
+
+/* ===== Enquiry form: send to our system, or continue on WhatsApp ===== */
+.composer-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.composer-actions .btn {
+  justify-content: center;
+  min-width: 0;
+  padding-inline: 16px;
+}
+.composer-actions .btn[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+/* A field people never see; a filled one marks an automated sender. */
+.composer-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.form-result[data-state="sent"] p {
+  font: 500 1.14rem/1.4 var(--serif);
+  color: var(--forest);
+}
+.form-result[data-state="failed"] p {
+  color: #7a2416;
+}
+@media (max-width: 560px) {
+  .composer-actions {
+    grid-template-columns: 1fr;
+  }
+}
