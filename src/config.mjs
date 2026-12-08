@@ -1473,6 +1473,16 @@ export const PREMIUM = {
       "Hi Thalir Innovations! I'd like to request a site survey.\nType of space (home / cinema / commercial): \nLocation: \nStage (new build / renovation / existing): \nWhat I need: ",
     ctaNote:
       "Opens WhatsApp with your message ready. Nothing is sent until you press send.",
+    // The opening lets a visitor tap real commands and watch the example room respond.
+    // "say" phrasings are ones the system accepts; the on/AC/geyser replies are taken from
+    // the approved example chat above. Everything is labelled as an example.
+    demo: {
+      tryLabel: "Try it. Tap a message:",
+      offSay: "turn off living light",
+      offReply: "\u2705 Living room: lights off",
+      acChip: "AC \u00b7 cool, 22\u00b0C",
+      geyserChip: "Geyser \u00b7 on for 30 min",
+    },
     trustLabel: "How we work",
     trust: [
       ["pin", "Based in Bengaluru", "Projects across Karnataka, Tamil Nadu, Andhra Pradesh and Telangana"],
@@ -1505,8 +1515,9 @@ export const PREMIUM = {
       title: "A Bengaluru team that programs what it installs.",
       body: [
         "We design and program KNX systems ourselves in ETS6, we measure cinema rooms with REW before we tune them, and we build our own business software, EKANI. So when you ask how something works, you are talking to the people who made it work.",
-        "We would rather tell you what is practical than sell you what is not. That is why every project starts with a site survey and a written quote, and why any photograph on this site that is an AI-generated concept is labelled as one.",
+        "Every project starts with a site survey and a written quote, and any photograph on this site that is an AI-generated concept is labelled as one.",
       ],
+      statement: ["We would rather tell you what is practical", "than sell you what is not."],
       link: "Read our story",
       facts: [
         ["Based in", "Bengaluru, Karnataka"],

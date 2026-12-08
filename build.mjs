@@ -25,6 +25,7 @@ import {
   SHOP,
   PAYMENT,
   PREMIUM,
+  ART_COPY,
 } from "./src/config.mjs";
 import { paymentPage } from "./src/payment-page.mjs";
 import { configurationReady } from "./src/assets/payment.mjs";
@@ -36,7 +37,12 @@ import {
   speakerLayout,
 } from "./src/illustrations.mjs";
 
-import { SCENES, livingScene, cinemaScene } from "./src/scenes.mjs";
+import {
+  SCENES,
+  livingScene,
+  cinemaScene,
+  businessScene,
+} from "./src/scenes.mjs";
 
 import { BRAND_ASSETS } from "./src/brands.mjs";
 import { productWorkflow } from "./src/product-workflow.mjs";
@@ -135,33 +141,103 @@ function heroDemo(u) {
     </div>
   </div>`;
 }
-// The opening of the home page: a wide photograph with the headline over it, and the
-// working chat example as a card that overlaps its lower edge.
+// The opening of the home page: an edge-to-edge photograph with the headline over it and the
+// working chat example as a card. After the example has played once, the visitor can tap
+// real commands and watch the example room respond.
 function luxHero(h, u) {
-  return `<section class="lux-hero wrap" aria-label="${esc(DESIGN.homeDemoIntro)}"><div class="lux-frame" data-demo>
-    <div class="lux-stage">
-      <div class="lux-media demo-room">${livingScene(undefined, { layout: "stage", eager: true })}</div>
-      <div class="lux-shade" aria-hidden="true"></div>
-      <div class="room-caption"><span>${esc(UI.room)}</span><span class="room-status" data-on="${esc(UI.roomState)}" data-off="${esc(UI.roomStateOff)}">${esc(UI.roomState)}</span></div>
+  const d = h.demo;
+  const commands = [
+    { say: u.chat[0][1], reply: u.chat[1][1], effect: "lights-on" },
+    { say: d.offSay, reply: d.offReply, effect: "lights-off" },
+    { say: u.chat[2][1], reply: u.chat[3][1], effect: "ac", chip: d.acChip },
+    { say: u.chat[4][1], reply: u.chat[5][1], effect: "geyser", chip: d.geyserChip },
+  ];
+  return `<section class="lux-hero" aria-label="${esc(DESIGN.homeDemoIntro)}"><div class="lux-frame" data-demo>
+    <div class="lux-media demo-room">${livingScene(undefined, { layout: "stage", eager: true })}</div>
+    <div class="lux-glow" aria-hidden="true"></div>
+    <div class="lux-shade" aria-hidden="true"></div>
+    <span class="scene-credit">${esc(ART_COPY.concept)}</span>
+    <div class="wrap lux-grid">
       <div class="lux-copy"><span class="eyebrow">${esc(h.eyebrow)}</span><h1>${esc(h.h1[0])} <br><em>${esc(h.h1[1])}</em></h1><p class="lede">${esc(h.lede)}</p><div class="btns">${waBtn(h.ctaMessage, h.cta, "gold")}</div><p class="cta-note">${esc(h.ctaNote)}</p></div>
-    </div>
-    <div class="lux-chat demo-panel">
-      <div class="demo-top"><span class="eyebrow">${esc(UI.demoLabel)}</span><span class="example-tag">${esc(UI.example)}</span></div>
-      <h2>${esc(DESIGN.homeDemoTitle)}</h2><p class="demo-intro">${esc(DESIGN.homeDemoIntro)}</p>
-      <div class="demo-conversation" role="group" aria-label="${esc(u.chatSub)}">
-        <div class="demo-chat-title">${ICONS.chat}<strong>${esc(u.chatTitle)}</strong><span>${esc(u.chatSub)}</span></div>
-        <div class="demo-messages">${u.chat
-          .slice(0, 4)
-          .map(
-            ([who, t], i) =>
-              `<div class="demo-slot"><p class="msg ${who}" data-message="${i}">${esc(t)}</p><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span></div>`,
-          )
-          .join("")}</div>
+      <div class="lux-side">
+        <div class="lux-status"><div class="room-caption"><span>${esc(UI.room)}</span><span class="room-status" data-on="${esc(UI.roomState)}" data-off="${esc(UI.roomStateOff)}">${esc(UI.roomState)}</span></div><div class="lux-chips" aria-hidden="true"></div></div>
+        <div class="lux-chat demo-panel">
+          <div class="demo-top"><span class="eyebrow">${esc(UI.demoLabel)}</span><span class="example-tag">${esc(UI.example)}</span></div>
+          <h2>${esc(DESIGN.homeDemoTitle)}</h2>
+          <div class="demo-conversation" role="group" aria-label="${esc(u.chatSub)}">
+            <div class="demo-chat-title">${ICONS.chat}<strong>${esc(u.chatTitle)}</strong><span>${esc(u.chatSub)}</span></div>
+            <div class="demo-messages" aria-live="polite">${u.chat
+              .slice(0, 4)
+              .map(
+                ([who, t], i) =>
+                  `<div class="demo-slot"><p class="msg ${who}" data-message="${i}">${esc(t)}</p><span class="typing" aria-hidden="true"><i></i><i></i><i></i></span></div>`,
+              )
+              .join("")}</div>
+          </div>
+          <div class="lux-try" hidden><span class="lux-try-label">${esc(d.tryLabel)}</span><div class="lux-cmds">${commands.map((c) => `<button type="button" class="lux-cmd" data-say="${esc(c.say)}" data-reply="${esc(c.reply)}" data-effect="${c.effect}"${c.chip ? ` data-chip="${esc(c.chip)}"` : ""}>${esc(c.say)}</button>`).join("")}</div></div>
+          <div class="demo-bottom"><p>${esc(u.chatNote)}</p><button class="replay" type="button" hidden>${esc(UI.replay)} ${ICONS.arrow}</button></div>
+        </div>
       </div>
-      <div class="demo-bottom"><p>${esc(u.chatNote)}</p><button class="replay" type="button" hidden>${esc(UI.replay)} ${ICONS.arrow}</button></div>
     </div>
   </div></section>`;
 }
+
+// The four services as tall picture panels. On a laptop the panel under the pointer (or the
+// focused one) opens; on phones they stack, each fully open.
+function servicePanels() {
+  const art = (c) => {
+    if (c.slug === "business-software")
+      return businessScene(undefined, { layout: "card" });
+    if (c.slug === "commercial-audio")
+      return `<div class="panel-plan" aria-hidden="true">${["office", "hospital", "campus", "stage", "rings", "hotel"].map((k) => ICONS[k]).join("")}</div>`;
+    return SCENES[c.illustration]?.(undefined, { layout: "card" }) || "";
+  };
+  return `<section class="band panels-section" id="services" aria-labelledby="cats-h"><div class="wrap">
+    <div class="sec-head editorial-head"><span class="eyebrow">${esc(COPY.whatWeDo)}</span><h2 id="cats-h">${esc(COPY.categoriesTitle)}</h2><p class="muted">${esc(UI.homeLede)}</p></div>
+    <div class="panels">${CATEGORIES.map(
+      (c, i) => `<article class="panel panel-${esc(c.slug)}">
+      <div class="panel-art">${art(c)}</div>
+      <div class="panel-shade" aria-hidden="true"></div>
+      <div class="panel-body"><span class="panel-number" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><span class="eyebrow">${esc(c.label)}</span><h3><a href="${catUrl(c)}">${esc(c.name)}</a></h3>
+        <div class="panel-more"><p>${esc(c.card.pitch)}</p><div class="panel-links"><a class="link-arrow" href="${catUrl(c)}" aria-label="${esc(UI.explore)} ${esc(c.name)}">${esc(UI.explore)} ${ICONS.arrow}</a><a class="link-arrow" href="${esc(wa(c.cta.wa))}" target="_blank" rel="noopener">${esc(c.cta.shortLabel || c.cta.label)} ${ICONS.arrow}</a></div></div>
+      </div>
+    </article>`,
+    ).join("")}</div>
+  </div></section>`;
+}
+
+// Home cinema as a full-width dark scene, with the example speaker layout beside the words.
+function cinemaEpic(h, sh, revival, revivalFrom) {
+  const cin = sh.page.cinema;
+  if (!cin) return "";
+  return `<section class="cinema-epic" aria-labelledby="cin-h">
+    <div class="cinema-epic-media">${cinemaScene(undefined, { layout: "stage" })}</div>
+    <div class="cinema-epic-shade" aria-hidden="true"></div>
+    <span class="scene-credit">${esc(ART_COPY.concept)}</span>
+    <div class="wrap cinema-epic-grid">
+      <div class="copy"><span class="eyebrow">${esc(h.cinemaEyebrow)}</span><h2 id="cin-h">${esc(cin.title)}</h2><p>${esc(cin.body)}</p><ul class="ticks">${cin.points.map((x) => `<li>${ICONS.check}<span>${esc(x)}</span></li>`).join("")}</ul>
+        <div class="benefit-links"><a class="link-arrow" href="${catUrl(sh)}">${esc(h.cinemaExplore)} ${ICONS.arrow}</a>${cin.link ? `<a class="link-arrow" href="${cin.link[0]}">${esc(cin.link[1])} ${ICONS.arrow}</a>` : ""}${revival && Number.isFinite(revivalFrom) ? `<a class="link-arrow" href="/services/#${revival.slug}">${esc(h.revivalFrom)} ${inr(revivalFrom)} ${ICONS.arrow}</a>` : ""}</div>
+      </div>
+      <figure class="cinema-plan"><figcaption><span class="eyebrow">${esc(UI.exampleCinema)}</span><span class="example-tag">${esc(UI.example)}</span></figcaption>${speakerLayout()}</figure>
+    </div>
+  </section>`;
+}
+
+// The brands used in projects as one slowly moving row. The second copy only exists so the
+// loop has no seam; it is hidden from assistive technology. Motion stops on hover, on focus
+// and for anyone who prefers reduced motion (the row then wraps).
+function brandMarquee(brands) {
+  if (!brands) return "";
+  const names = brands.groups.flatMap(([, list]) => list);
+  const cell = (n) => {
+    const logo = BRAND_ASSETS[n];
+    return `<li class="marquee-item">${logo ? `<img src="${esc(logo.src)}" width="${logo.width}" height="${logo.height}" alt="${esc(n)}" loading="lazy" decoding="async">` : `<span class="brand-name">${esc(n)}</span>`}</li>`;
+  };
+  return `<section class="band brand-marquee" aria-labelledby="brands-h"><div class="wrap brand-heading"><h2 id="brands-h">${esc(brands.title)}</h2><p>${esc(DESIGN.brandsIntro)}</p></div>
+    <div class="marquee"><ul class="marquee-track">${names.map(cell).join("")}</ul><ul class="marquee-track" aria-hidden="true">${names.map(cell).join("")}</ul></div>
+  </section>`;
+}
+
 function serviceArt(c, { eager = false, compact = false } = {}) {
   if (c.illustration === "ekaniflow")
     return productWorkflow(DESIGN.product, { compact });
@@ -506,28 +582,22 @@ function home() {
   );
   return `${luxHero(h, sh.page.usp)}
   ${trustStrip()}
-  <nav class="service-strip" id="services" aria-label="${esc(h.pathsLabel)}"><div class="wrap">${CATEGORIES.map((c, i) => `<a href="${catUrl(c)}"><span class="service-strip-number" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><span class="service-strip-name">${esc(c.name)}<small>${esc(c.label)}</small></span>${ICONS.arrow}</a>`).join("")}</div></nav>
+  ${servicePanels()}
   ${sh.page.usp ? uspBlock(sh.page.usp, { compact: true, link: [catUrl(sh) + "#chat-control", UI.heroDetail], eyebrow: h.chatEyebrow }) : ""}
-  ${
-    cin
-      ? `<section class="band benefit-cinema" aria-labelledby="cin-h"><div class="wrap split">
-    <div class="cinema-art"><div class="scene-plate">${cinemaScene(undefined, { layout: "detail" })}</div></div>
-    <div class="copy"><span class="eyebrow">${esc(h.cinemaEyebrow)}</span><h2 id="cin-h">${esc(cin.title)}</h2><p class="muted">${esc(cin.body)}</p><ul class="ticks">${cin.points.map((x) => `<li>${ICONS.check}<span>${esc(x)}</span></li>`).join("")}</ul>
-      <div class="benefit-links"><a class="link-arrow" href="${catUrl(sh)}">${esc(h.cinemaExplore)} ${ICONS.arrow}</a>${cin.link ? `<a class="link-arrow" href="${cin.link[0]}">${esc(cin.link[1])} ${ICONS.arrow}</a>` : ""}${revival && Number.isFinite(revivalFrom) ? `<a class="link-arrow" href="/services/#${revival.slug}">${esc(h.revivalFrom)} ${inr(revivalFrom)} ${ICONS.arrow}</a>` : ""}</div>
-    </div>
-  </div></section>`
-      : ""
-  }
+  ${cinemaEpic(h, sh, revival, revivalFrom)}
+  ${brandMarquee(sh.page.brands)}
   <section class="band benefit-delivery" aria-labelledby="del-h"><div class="wrap">
     <div class="sec-head editorial-head"><span class="eyebrow">${esc(d.eyebrow)}</span><h2 id="del-h">${esc(d.title)}</h2><p class="muted">${esc(d.body)}</p></div>
     ${stepsList(sh.page.process)}
     <div class="delivery-foot">${commercial ? `<div class="spaces"><span class="eyebrow">${esc(d.spacesLabel)}</span><ul>${commercial.page.sectors.map(([n]) => `<li>${esc(n)}</li>`).join("")}</ul></div>` : ""}<div class="benefit-links">${commercial ? `<a class="link-arrow" href="${catUrl(commercial)}">${esc(UI.explore)} ${esc(commercial.name)} ${ICONS.arrow}</a>` : ""}<a class="link-arrow" href="/services/">${esc(d.pricesLink)} ${ICONS.arrow}</a></div></div>
   </div></section>
   ${testimonialsBlock()}
-  ${brandsBlock(sh.page.brands)}
-  <section class="band cream story" aria-labelledby="story-h"><div class="wrap story-grid">
-    <div class="story-copy"><span class="eyebrow">${esc(h.story.eyebrow)}</span><h2 id="story-h">${esc(h.story.title)}</h2>${h.story.body.map((x) => `<p>${esc(x)}</p>`).join("")}<a class="link-arrow" href="/about/">${esc(h.story.link)} ${ICONS.arrow}</a></div>
-    <dl class="story-facts">${[...h.story.facts, [COPY.hours, SITE.hours]].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+  <section class="band cream story" aria-labelledby="story-h"><div class="wrap">
+    <p class="story-statement">${esc(h.story.statement[0])} <em>${esc(h.story.statement[1])}</em></p>
+    <div class="story-grid">
+      <div class="story-copy"><span class="eyebrow">${esc(h.story.eyebrow)}</span><h2 id="story-h">${esc(h.story.title)}</h2>${h.story.body.map((x) => `<p>${esc(x)}</p>`).join("")}<a class="link-arrow" href="/about/">${esc(h.story.link)} ${ICONS.arrow}</a></div>
+      <dl class="story-facts">${[...h.story.facts, [COPY.hours, SITE.hours]].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+    </div>
   </div></section>
   <section class="band faq-section" id="faq" aria-labelledby="faq-h"><div class="wrap">
     <div class="sec-head"><span class="eyebrow">${esc(COPY.questions)}</span><h2 id="faq-h">${esc(COPY.questionsTitle)}</h2><a class="link-arrow" href="/contact/#faq">${esc(h.faqMore)} ${ICONS.arrow}</a></div>

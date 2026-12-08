@@ -1,6 +1,7 @@
 // Small progressive enhancements. Content and direct enquiry links work without JS.
 (() => {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+  document.documentElement.classList.add("js");
   const menu = document.querySelector(".menu");
   if (menu) {
     const summary = menu.querySelector("summary");
@@ -125,6 +126,107 @@
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) reset();
     });
+
+    // After the example has played, the visitor can tap a command and watch the example
+    // room answer: the lights dim or return, and the AC and geyser show as small notes.
+    const tryBox = demo.querySelector(".lux-try");
+    if (tryBox) {
+      const list = demo.querySelector(".demo-messages");
+      const chips = demo.querySelector(".lux-chips");
+      const buttons = [...tryBox.querySelectorAll(".lux-cmd")];
+      let busy = false;
+      const say = (who, text) => {
+        const slot = document.createElement("div");
+        slot.className = "demo-slot is-entering";
+        const line = document.createElement("p");
+        line.className = `msg ${who}`;
+        line.textContent = text;
+        slot.append(line);
+        list.append(slot);
+        while (list.children.length > 6) list.firstElementChild.remove();
+        list.scrollTop = list.scrollHeight;
+      };
+      const apply = (button) => {
+        const effect = button.dataset.effect;
+        if (effect === "lights-off") {
+          demo.classList.add("lights-off");
+          status.textContent = status.dataset.off;
+        } else if (effect === "lights-on") {
+          demo.classList.remove("lights-off");
+          status.textContent = status.dataset.on;
+        } else if (button.dataset.chip && chips && !chips.querySelector(`[data-effect="${effect}"]`)) {
+          const chip = document.createElement("span");
+          chip.className = "lux-chip";
+          chip.dataset.effect = effect;
+          chip.textContent = button.dataset.chip;
+          chips.append(chip);
+        }
+      };
+      tryBox.addEventListener("click", (e) => {
+        const button = e.target.closest(".lux-cmd");
+        if (!button || busy) return;
+        busy = true;
+        timers.forEach(clearTimeout);
+        timers = [];
+        slots.forEach((s) =>
+          s.classList.remove("is-pending", "is-typing", "is-entering"),
+        );
+        buttons.forEach((b) => (b.disabled = true));
+        say("me", button.dataset.say);
+        setTimeout(() => apply(button), reduced.matches ? 0 : 420);
+        setTimeout(
+          () => {
+            say("home", button.dataset.reply);
+            buttons.forEach((b) => (b.disabled = false));
+            busy = false;
+          },
+          reduced.matches ? 0 : 820,
+        );
+      });
+      const open = () => {
+        tryBox.hidden = false;
+      };
+      if (reduced.matches) open();
+      else setTimeout(open, 4700);
+    }
+  }
+
+  // The home photograph drifts a little slower than the page, the header gains a shadow
+  // once the page has moved, and the example speaker layout places its speakers one by one.
+  const heroImage = document.querySelector(".lux-hero .lux-media .photo-scene");
+  const head = document.querySelector(".site-head");
+  let ticking = false;
+  const onScroll = () => {
+    ticking = false;
+    const y = window.scrollY;
+    if (head) head.classList.toggle("is-scrolled", y > 8);
+    if (heroImage && !reduced.matches && y < window.innerHeight * 1.2)
+      heroImage.style.transform = `translate3d(0, ${Math.round(y * 0.14)}px, 0)`;
+  };
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(onScroll);
+    },
+    { passive: true },
+  );
+  onScroll();
+  const plan = document.querySelector(".cinema-plan");
+  if (plan && !reduced.matches && "IntersectionObserver" in window) {
+    plan.querySelectorAll(".illo g").forEach((g, i) => {
+      g.style.animationDelay = `${220 + i * 90}ms`;
+    });
+    plan.classList.add("is-waiting");
+    new IntersectionObserver(
+      (entries, o) => {
+        if (!entries[0].isIntersecting) return;
+        plan.classList.replace("is-waiting", "is-playing");
+        o.disconnect();
+      },
+      { threshold: 0.35 },
+    ).observe(plan);
   }
 
   document.querySelectorAll(".faq details").forEach((details) => {
@@ -174,7 +276,7 @@
   // is animated, and the helper classes are removed once the movement has finished.
   if (!reduced.matches && "IntersectionObserver" in window) {
     const targets = document.querySelectorAll(
-      "main .sec-head, main .steps > li, main .cap, main .feature, main .pkg, main .story-copy, main .story-facts, main .story-figure, main .svc-facts, main .usp-top, main .cinema-art, main .benefit-cinema .copy, main .brand-group, main .faq, main .about-services article, main .voice, main .delivery-foot",
+      "main .sec-head, main .steps > li, main .cap, main .feature, main .pkg, main .story-copy, main .story-facts, main .story-figure, main .svc-facts, main .usp-top, main .cinema-art, main .benefit-cinema .copy, main .brand-group, main .faq, main .about-services article, main .voice, main .delivery-foot, main .panel, main .story-statement, main .cinema-epic .copy, main .cinema-plan",
     );
     const fold = window.innerHeight * 0.92;
     const pending = new Set();
