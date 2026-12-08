@@ -33,7 +33,7 @@ Node 20+ is enough. There is no package.json and no dependencies; keep it that w
 5. **Names:** the only brand names allowed on the site are **Thalir Innovations** and **EKANI**. Do not introduce any other brand, company or product name (manufacturer names in the existing "Brands used in our projects" lists are fine).
 6. **Truthful content only.** Do not add or strengthen claims. The allowed and forbidden claims are in the brief (§ Content rules). If a design needs new words, write them in the PR's "Copy changes" section for the owner to approve.
 7. **No photos pretending to be real work.** No stock photos, no AI-generated images of homes, cinemas, people or installations. Visuals are drawn (SVG/HTML/CSS) and any example data is labelled "Example".
-8. **Light theme only.** The logo's dark-green wordmark is designed for light grounds.
+8. **The logo sits on light grounds only.** Its dark-green wordmark disappears on dark. The header and footer stay ivory; deep-green sections (the home photograph, the delivery band, the inner-page openings) never carry the logo. There is no dark theme.
 9. **No trackers, analytics, cookies, chat widgets or third-party scripts.** The privacy page promises this.
 10. **Every WhatsApp call to action** must point to `https://wa.me/919513636646` with the prefilled text from `src/config.mjs`. The owner's November 2026 profile setup request supersedes the older WhatsApp number in historical handover documents.
 11. **Calls and public WhatsApp enquiries** go to +91 95136 36646, as configured in `SITE`. No other phone number may appear on the site.
