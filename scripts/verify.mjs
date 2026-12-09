@@ -1,4 +1,7 @@
 // Zero-dependency checks. Run after node build.mjs (live or offline).
+// Site facts, category claims and the original images are compared with what is
+// live on origin/main: a branch that changes one of them fails here on purpose,
+// so the change is named in its pull request and approved by the owner.
 import assert from "node:assert/strict";
 import {
   readFile,
@@ -13,7 +16,7 @@ import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { SITE, CATEGORIES, UI } from "../src/config.mjs";
+import { SITE, CATEGORIES, UI, DESIGN, PREMIUM } from "../src/config.mjs";
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = (p) => readFile(join(root, p), "utf8");
 const git = (...args) => execFileSync("git", args, { cwd: root });
@@ -21,19 +24,18 @@ const baseline = await import(
   `data:text/javascript;base64,${git("show", "origin/main:src/config.mjs").toString("base64")}`
 );
 assert.deepEqual(SITE, baseline.SITE, "Site facts must remain unchanged");
+// Compared like for like. cta.shortLabel used to be removed from the working copy
+// only, because origin/main did not have it yet; main has carried it since c3772a8.
 assert.deepEqual(
-  CATEGORIES.map((c) => {
-    const copy = structuredClone(c);
-    delete copy.cta.shortLabel;
-    return copy;
-  }),
+  CATEGORIES,
   baseline.CATEGORIES,
   "Category claims and enquiry messages must remain unchanged",
 );
 assert.equal(await read("docs/CNAME"), "thalirone.com\n");
-assert.equal(
+assert.notEqual(
   git("branch", "--show-current").toString().trim(),
-  "codex/ui-modernization",
+  "main",
+  "Work must stay on a feature branch",
 );
 assert.equal(
   gzipSync(await read("src/assets/main.js")).length < 15360,
@@ -49,6 +51,8 @@ const paths = [
 ];
 const allowedMessages = new Set([
   UI.generalEnquiry,
+  DESIGN.projectMessage,
+  PREMIUM.home.ctaMessage,
   ...CATEGORIES.map((c) => c.cta.wa),
 ]);
 let waCount = 0;
@@ -123,7 +127,11 @@ try {
   assert.ok(home.includes("Example category"));
   assert.ok(home.includes('href="/example-category/"'));
   assert.ok(/<nav[\s\S]*?href="\/example-category\/"/.test(home));
-  assert.ok(/<article class="cat">[\s\S]*?Example category/.test(home));
+  // The home page body must present the new category and link to it, whatever
+  // the card markup is (it was <article class="cat"> before the redesign).
+  const homeBody = home.match(/<main\b[\s\S]*?<\/main>/)[0];
+  assert.ok(homeBody.includes("Example category"));
+  assert.ok(homeBody.includes('href="/example-category/"'));
   assert.ok(/<footer[\s\S]*?href="\/example-category\/"/.test(home));
   assert.ok(
     (
@@ -147,7 +155,7 @@ console.log(
       originalImages: "unchanged",
       clientGzipBytes: gzipSync(await read("src/assets/main.js")).length,
       fourthCategory:
-        "nav, card, footer, page and sitemap passed in throwaway build",
+        "nav, home page, footer, page and sitemap passed in throwaway build",
       generatedAssets: "match source",
     },
     null,

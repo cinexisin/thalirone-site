@@ -21,13 +21,16 @@ Append one object to `CATEGORIES` in `src/config.mjs` (copy an existing one). Th
 Always work on a feature branch and open a pull request into `main`. **Do not push to `main`; merging deploys the site.** The modernization review is documented in `handover/UI_MODERNIZATION_PR.md` and `evidence/README.md`.
 
 ```sh
-node build.mjs --offline
-node build.mjs
+git fetch origin
+node build.mjs > /tmp/thalir-build.log 2>&1; echo $?
 node scripts/verify.mjs
+node scripts/verify-design.mjs
 python3 -m http.server 4610 --bind 127.0.0.1 --directory docs
 ```
 
-`verify.mjs` checks original claims and image bytes against `origin/main`, generated assets, all WhatsApp links, metadata, the JS budget, and a fourth category in a disposable copy. It is specific to the modernization branch and baseline.
+Never pipe the build into another command such as `head`: the build empties `docs/` first, and a closed pipe stops it before the pages are written back. `node build.mjs --offline` skips the price fetch.
+
+Both `verify.mjs` and `verify-design.mjs` must exit 0 before a pull request is merged. They compare the site facts, category claims, trust claims and original image bytes with what is live on `origin/main`, so a branch that changes one of them fails on purpose: name the change in the pull request for the owner to approve. `THALIR_VERIFY_BASE=<commit>` points `verify-design.mjs` at another baseline. `verify.mjs` also checks the generated assets, the WhatsApp links, the JS budget, and a fourth category in a disposable copy. `verify-design.mjs` checks every generated page, internal link and anchor, the prefilled WhatsApp messages, the sitemap, the asset inventory, and that the WhatsApp number retired in November 2026 appears on no page; run it with `--strict-tracked` before committing. A new page, or a new prefilled WhatsApp message, is added to the lists in these two scripts in the same pull request.
 
 Optional browser review tools are installed **outside** the repository; the site and its build remain dependency-free:
 

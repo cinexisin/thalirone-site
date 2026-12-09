@@ -16,11 +16,17 @@ import {
   POLICIES,
   DESIGN,
   SHOP,
+  PREMIUM,
 } from "../src/config.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const output = join(root, "docs");
-const baselineRef = process.env.THALIR_VERIFY_BASE || "711ecd7";
+// Business facts, seller details, trust claims and the original images are
+// compared with what is live on origin/main. The baseline used to be a commit
+// pinned in September 2026, so every fact the owner approved after it (social
+// links, the WhatsApp number, the e-mail address) failed here. A branch that
+// changes one of them still fails on purpose until the owner approves it.
+const baselineRef = process.env.THALIR_VERIFY_BASE || "origin/main";
 const git = (...args) => execFileSync("git", args, { cwd: root });
 const baselineCommit = git("rev-parse", baselineRef).toString().trim();
 const baselineFiles = new Set(
@@ -37,6 +43,7 @@ const routeFile = (route) =>
   route.endsWith("/") ? `${route.slice(1)}index.html` : route.slice(1);
 const routes = [
   "/",
+  "/services/",
   ...CATEGORIES.map((c) => `/${c.slug}/`),
   "/contact/",
   "/shop/",
@@ -45,6 +52,8 @@ const routes = [
   ...POLICIES.map((p) => `/${p.slug}/`),
   "/404.html",
 ];
+// Built on purpose but kept out of the sitemap, the navigation and search engines.
+const unlistedRoutes = ["/payment-validation/"];
 const warnings = [];
 const checks = [];
 const decode = (value) =>
@@ -191,9 +200,26 @@ const emittedHtml = (await files(output))
   .sort();
 assert.deepEqual(
   emittedHtml,
-  routes.map(routeFile).sort(),
+  [...routes, ...unlistedRoutes].map(routeFile).sort(),
   "Generated pages differ from configured categories/policies",
 );
+for (const route of unlistedRoutes)
+  assert.ok(
+    elements(await read(`docs/${routeFile(route)}`)).some(
+      (t) =>
+        t.tag === "meta" &&
+        t.name === "robots" &&
+        /\bnoindex\b/.test(t.content || ""),
+    ),
+    `${route}: a page outside the sitemap must be marked noindex`,
+  );
+// Owner decision, November 2026: +91 95136 36646 is the only public number.
+// The WhatsApp number it replaced must not come back on any page.
+for (const file of emittedHtml)
+  assert.ok(
+    !/95136(?:\s|&nbsp;|-)*36657/.test(await read(`docs/${file}`)),
+    `${file}: retired WhatsApp number`,
+  );
 checks.push(
   "All configured pages, canonical domain, CNAME, sitemap, robots, .nojekyll and IndexNow file",
 );
@@ -202,6 +228,7 @@ const pages = new Map();
 const allowedMessages = new Set([
   UI.generalEnquiry,
   DESIGN.projectMessage,
+  PREMIUM.home.ctaMessage,
   SHOP.bundleMessage,
   ...SHOP.services.map((s) => s.wa),
   ...[
