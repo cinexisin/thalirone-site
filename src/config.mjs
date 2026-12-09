@@ -1447,3 +1447,242 @@ export const DESIGN = {
     summary: "From the first enquiry to a recorded payment.",
   },
 };
+
+// ===== Premium rebuild, December 2026 =====
+// Built from the owner's eight-step website brief (plan, homepage, copy, art direction,
+// about/services/contact pages, search, launch, growth). Every sentence here restates a fact
+// already approved elsewhere in this file or in docs/CLAIMS_RULEBOOK.md; the pull request
+// lists each new string under "Copy changes" for the owner.
+export const PREMIUM = {
+  // The four service pages. heroBreak says after how many words of the page's own headline
+  // the gold line starts. The rest is the wording of the tick list on Cinema Revival and of
+  // the module picker on Business Software.
+  servicePage: {
+    heroBreak: {
+      "smart-home-cinema": 3,
+      "cinema-revival": 2,
+      "commercial-audio": 3,
+      "business-software": 3,
+    },
+    glanceLabel: "At a glance",
+    fixedLabel: "Fixed-price starting points",
+    check: {
+      title: "What is bothering you?",
+      prompt: "Tick what applies. Your ticks go into the WhatsApp message.",
+      none: "Nothing ticked yet",
+      one: "1 ticked",
+      many: "{n} ticked",
+      messageLine: "From the checklist: ",
+    },
+    picker: {
+      prompt: "Tap the modules you need.",
+      none: "No modules picked yet",
+      one: "1 module picked",
+      many: "{n} modules picked",
+      total: "Listed prices added up",
+      cta: "Ask about these modules",
+      message:
+        "Hi Thalir Innovations! I'd like to ask about these EKANI modules:",
+      messageEnd:
+        "Please confirm the plan, user limits, applicable charges, GST and total before payment.\nBusiness name: ",
+    },
+  },
+  nav: {
+    services: "Services",
+    servicesAll: "All services & prices",
+    about: "About",
+  },
+  home: {
+    title: "KNX smart homes & home cinema · Thalir Innovations, Bengaluru",
+    metaDescription:
+      "KNX smart homes you run by WhatsApp message, and home cinemas calibrated with REW. Bengaluru team serving Karnataka, Tamil Nadu, Andhra Pradesh & Telangana.",
+    // The owner's own line, from the Facebook cover and profile bios (7 Nov 2026).
+    eyebrow: "Smart Spaces. Better Living.",
+    h1: ["A smart home you run", "by simply messaging it."],
+    lede:
+      "We design, program and install KNX smart homes, home cinemas and commercial audio across Karnataka, Tamil Nadu, Andhra Pradesh and Telangana. At home, your lights, AC, curtains and scenes answer to a WhatsApp message in plain English.",
+    cta: "Request a site survey",
+    ctaMessage:
+      "Hi Thalir Innovations! I'd like to request a site survey.\nType of space (home / cinema / commercial): \nLocation: \nStage (new build / renovation / existing): \nWhat I need: ",
+    ctaNote:
+      "Opens WhatsApp with your message ready. Nothing is sent until you press send.",
+    // The opening lets a visitor tap real commands and watch the example room respond.
+    // "say" phrasings are ones the system accepts; the on/AC/geyser replies are taken from
+    // the approved example chat above. Everything is labelled as an example.
+    demo: {
+      tryLabel: "Try it. Tap a message:",
+      offSay: "turn off living light",
+      offReply: "\u2705 Living room: lights off",
+      acChip: "AC \u00b7 cool, 22\u00b0C",
+      geyserChip: "Geyser \u00b7 on for 30 min",
+    },
+    trustLabel: "How we work",
+    trust: [
+      ["pin", "Based in Bengaluru", "Projects across Karnataka, Tamil Nadu, Andhra Pradesh and Telangana"],
+      ["plan", "Site survey first", "A written quote with every item listed, before any work starts"],
+      ["dial", "Programmed by us", "KNX systems designed and programmed in ETS6"],
+      ["wave", "Measured, not guessed", "Cinema rooms calibrated from REW measurements"],
+      ["chat", "Our own software", "EKANI is built by our team in Bengaluru"],
+    ],
+    pathsLabel: "Choose where to start",
+    chatEyebrow: "At home",
+    cinemaEyebrow: "Home cinema",
+    cinemaExplore: "Explore Smart Home & Cinema",
+    revivalFrom: "Cinema Revival consultations from",
+    delivery: {
+      eyebrow: "Homes and commercial spaces",
+      title: "Planned on site. Quoted in writing. Handed over properly.",
+      body: "Whether it is a villa, a cinema room, an office floor or an auditorium, the scope and the charges are agreed in writing before work starts.",
+      spacesLabel: "Commercial spaces we plan for",
+      pricesLink: "See services & prices",
+    },
+    // Real customer words only. Leave empty until the owner supplies quotes with written
+    // permission; an empty list renders nothing. Each item: { quote, name, place, project }.
+    testimonials: {
+      eyebrow: "In their words",
+      title: "What customers say",
+      items: [],
+    },
+    story: {
+      eyebrow: "Who you'll be dealing with",
+      title: "A Bengaluru team that programs what it installs.",
+      body: [
+        "We design and program KNX systems ourselves in ETS6, we measure cinema rooms with REW before we tune them, and we build our own business software, EKANI. So when you ask how something works, you are talking to the people who made it work.",
+        "Every project starts with a site survey and a written quote, and any photograph on this site that is an AI-generated concept is labelled as one.",
+      ],
+      statement: ["We would rather tell you what is practical", "than sell you what is not."],
+      link: "Read our story",
+      facts: [
+        ["Based in", "Bengaluru, Karnataka"],
+        ["We cover", "Karnataka, Tamil Nadu, Andhra Pradesh, Telangana"],
+        ["First step", "A site survey, then a written quote"],
+      ],
+    },
+    // [category slug, index into that category's approved FAQ]. No new answers are written here.
+    faq: [
+      ["smart-home-cinema", 0],
+      ["smart-home-cinema", 2],
+      ["smart-home-cinema", 4],
+      ["cinema-revival", 0],
+      ["commercial-audio", 5],
+    ],
+    faqMore: "More questions, answered on the contact page",
+  },
+  services: {
+    slug: "services",
+    title: "Services & prices",
+    eyebrow: "Services & prices",
+    h1: "What we do, and how each job is priced.",
+    lede: "Four services, one rule: the scope and the charges are agreed with you before any work begins or any payment is made.",
+    whatYouGet: "What you get",
+    howPriced: "How it's priced",
+    howStarts: "How it starts",
+    explore: "Full details",
+    quoted: "Priced by written quote",
+    projects: {
+      "smart-home-cinema": ["Projects", "Smart home or home cinema project", "New builds, renovations and finished homes."],
+      "commercial-audio": ["Projects", "Commercial audio, PA, acoustics or automation", "New buildings, upgrades and existing systems."],
+    },
+    // Where each service's "how it starts" and "how it's priced" sentences come from:
+    // [process step index, FAQ index] in that category's approved copy.
+    sources: {
+      "smart-home-cinema": { start: 0, priced: 2 },
+      "cinema-revival": { start: 0, priced: 4 },
+      "commercial-audio": { start: 0, priced: 5 },
+      "business-software": { startFaq: 0 },
+    },
+    softwareStart: "Ask for a demo on WhatsApp and we'll walk through it using your own kind of business.",
+    softwarePriced: "EKANI is paid, module by module.",
+    softwareBundle: "Every module in one subscription. Price depends on team size.",
+    softwareModules: "Individual modules",
+    softwareModulesNote: "Buy only the modules your business uses.",
+    softwareAll: "See every module and its price",
+    orderEyebrow: "Ordering",
+    orderTitle: "From enquiry to order",
+    orderLink: "Ordering, payment and policies",
+    faqTitle: "Questions about prices",
+    faq: [
+      ["smart-home-cinema", 2],
+      ["cinema-revival", 4],
+      ["commercial-audio", 5],
+      ["business-software", 0],
+      ["smart-home-cinema", 1],
+    ],
+  },
+  about: {
+    metaDescription:
+      "A Bengaluru team that designs and programs KNX smart homes, home cinemas and commercial audio, and builds the EKANI CRM. How we work and what we promise.",
+    eyebrow: "About us",
+    h1: "Technology that grows with you.",
+    lede: "Thalir Innovations is a Bengaluru team that designs, programs and installs the technology in homes, cinemas and workplaces across Karnataka, Tamil Nadu, Andhra Pradesh and Telangana.",
+    storyEyebrow: "Our story",
+    storyTitle: "We do the engineering ourselves.",
+    story: [
+      "Thalir is the Tamil word for a tender new shoot. It is the leaf in our logo, and it is how we think about the systems we build: they should keep growing with the people who use them.",
+      "Our KNX systems are designed and programmed by us in ETS6. Our cinema rooms are measured with a calibrated microphone and REW before we tune them. And EKANI, the software we run our own enquiries on, is built by our team here in Bengaluru.",
+      "That is why we can explain things plainly. Before any work starts you get a written quote with every item listed, and if something is not practical in your space, we tell you so on the site survey.",
+    ],
+    signature: "", // The owner may add a name here to sign the story.
+    promisesEyebrow: "Our promises",
+    promisesTitle: "What you can hold us to",
+    promises: [
+      ["plan", "A site survey before a quote", "We visit, understand how the space is used and check the wiring and rooms."],
+      ["check", "Everything in writing", "Scope, devices and timeline in writing before any work starts."],
+      ["pin", "Charges agreed first", "For sites outside Bengaluru, any travel charges are agreed with you before the visit."],
+      ["globe", "Open standards", "KNX devices from many manufacturers share one bus, so your home isn't locked to a single brand."],
+      ["bulb", "Honest pictures", "Any photograph on this site that is an AI-generated concept is labelled as one. Example chats and plans are marked as examples."],
+      ["shield", "No tracking on this site", "thalirone.com doesn't use cookies, analytics or advertising trackers."],
+    ],
+    workEyebrow: "How it works",
+    workTitle: "How a project runs",
+    servicesEyebrow: "Services",
+    servicesTitle: "What we do",
+    companyEyebrow: "The company",
+    companyTitle: "Registered details",
+    hoursLabel: "Working hours",
+  },
+  // Search titles and descriptions (step six of the brief). Titles stay near 60 characters and
+  // descriptions near 155 so results are not cut short. {from} and {revival} are filled with
+  // the live EKANI module price and the lowest Cinema Revival package price at build time, so
+  // no price is ever typed here.
+  seo: {
+    "smart-home-cinema": {
+      title: "KNX smart home & home cinema design",
+      description: "KNX smart home design and programming: lights, AC, curtains and scenes you can also run by WhatsApp message, plus home cinemas calibrated with REW.",
+    },
+    "cinema-revival": {
+      title: "Home theatre calibration & Cinema Revival",
+      description: "Cinema Revival for the home theatre you already own: consultation, calibration, acoustic corrections and odour removal. Phone consultations from {revival}.",
+    },
+    "commercial-audio": {
+      title: "Commercial audio, PA & acoustics",
+      description: "Audio, PA, acoustics and building automation for offices, hospitals, colleges, auditoriums and halls in Karnataka, Tamil Nadu, Andhra Pradesh and Telangana.",
+    },
+    "business-software": {
+      title: "EKANI: WhatsApp CRM for Indian businesses",
+      description: "EKANI is a WhatsApp-first CRM for Indian businesses: shared inbox, leads, GST quotes and invoices, projects, service and AMC. Modules from {from}/month.",
+    },
+    services: {
+      description: "What we do and how each job is priced: smart homes and commercial projects by written quote, Cinema Revival from {revival}, EKANI software by monthly module.",
+    },
+  },
+  contact: {
+    nextEyebrow: "What happens next",
+    nextTitle: "After you message us",
+    next: [
+      ["You press send", "The form opens WhatsApp with your message ready. Nothing reaches us until you press send."],
+      ["Our team replies", "On WhatsApp, in working hours:"],
+      ["We agree the first step", "A site survey, a consultation or a demo. The scope and any charges are agreed with you before anything is scheduled."],
+    ],
+    faqEyebrow: "Before you message us",
+    faqTitle: "Questions people ask first",
+    faq: [
+      ["smart-home-cinema", 1],
+      ["smart-home-cinema", 0],
+      ["smart-home-cinema", 2],
+      ["cinema-revival", 0],
+      ["commercial-audio", 3],
+      ["business-software", 0],
+    ],
+  },
+};

@@ -9,11 +9,11 @@ zero-dependency Node script and served by **GitHub Pages from the `docs/` folder
 
 | Path | Role |
 |---|---|
-| `src/config.mjs` | **All visitor-facing words**: site facts, categories, page copy, FAQs. Single source of truth. |
-| `build.mjs` | Templates and page assembly (layout, home, category pages, contact, privacy, 404), sitemap, robots, CNAME. |
+| `src/config.mjs` | **All visitor-facing words**: site facts, categories, page copy, FAQs. Single source of truth. The `PREMIUM` block at the end holds the December 2026 home, services, about and contact copy, the search titles and descriptions, and the (empty) customer-quotes list. |
+| `build.mjs` | Templates and page assembly (layout, home, services & prices, category pages, about, contact, privacy, 404), sitemap, robots, CNAME. |
 | `src/illustrations.mjs` | Inline SVG/HTML drawings (KNX floor plan, 7.2.4 speaker layout, EKANI flow, revival checklist) and line icons. |
 | `src/assets/styles.css` | All styling. Tokens at the top. |
-| `src/assets/main.js` | The only script: turns the contact form into a ready-to-send WhatsApp message. |
+| `src/assets/main.js` | The only script: menu, the home chat example, FAQ opening, sections rising into view (off for reduced motion), the Cinema Revival tick list and the EKANI module picker on the service pages (both only fill in a WhatsApp message), and the contact form that prepares a WhatsApp message. |
 | `src/assets/img/` | The **original** Thalir Innovations logo cuts, favicons and share image. |
 | `docs/` | **Generated build output, served live.** Never edit by hand; always rebuild. |
 
@@ -33,7 +33,7 @@ Node 20+ is enough. There is no package.json and no dependencies; keep it that w
 5. **Names:** the only brand names allowed on the site are **Thalir Innovations** and **EKANI**. Do not introduce any other brand, company or product name (manufacturer names in the existing "Brands used in our projects" lists are fine).
 6. **Truthful content only.** Do not add or strengthen claims. The allowed and forbidden claims are in the brief (§ Content rules). If a design needs new words, write them in the PR's "Copy changes" section for the owner to approve.
 7. **No photos pretending to be real work.** No stock photos, no AI-generated images of homes, cinemas, people or installations. Visuals are drawn (SVG/HTML/CSS) and any example data is labelled "Example".
-8. **Light theme only.** The logo's dark-green wordmark is designed for light grounds.
+8. **The logo sits on light grounds only.** Its dark-green wordmark disappears on dark. The header and footer stay ivory; deep-green sections (the home photograph, the delivery band, the inner-page openings) never carry the logo. There is no dark theme.
 9. **No trackers, analytics, cookies, chat widgets or third-party scripts.** The privacy page promises this.
 10. **Every WhatsApp call to action** must point to `https://wa.me/919513636646` with the prefilled text from `src/config.mjs`. The owner's November 2026 profile setup request supersedes the older WhatsApp number in historical handover documents.
 11. **Calls and public WhatsApp enquiries** go to +91 95136 36646, as configured in `SITE`. No other phone number may appear on the site.
