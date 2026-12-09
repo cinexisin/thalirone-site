@@ -489,7 +489,7 @@ function composer(preselect = "") {
     <label for="c-area">${esc(UI.areaLabel)}<input id="c-area" name="area" autocomplete="address-level2" maxlength="200" placeholder="${esc(UI.areaPlaceholder)}"></label>
   </div>
   ${direct ? `<label for="c-phone">${esc(FORMS.phoneLabel)}<input id="c-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="${esc(FORMS.phonePlaceholder)}" aria-describedby="phone-error"><span class="field-error" id="phone-error" hidden>${esc(FORMS.phoneError)}</span></label>
-  <div class="composer-trap" aria-hidden="true"><label for="c-website">${esc(FORMS.honeypotLabel)}<input id="c-website" name="website" tabindex="-1" autocomplete="off"></label></div>` : ""}
+  <div class="composer-trap" aria-hidden="true"><label for="c-keep-empty">${esc(FORMS.honeypotLabel)}<input id="c-keep-empty" name="keep-empty" tabindex="-1" autocomplete="off"></label></div>` : ""}
   <label for="c-topic">${esc(UI.topicLabel)}<select id="c-topic" name="topic">${opts}<option value="${esc(UI.otherTopic)}">${esc(UI.otherTopic)}</option></select></label>
   <label for="c-msg">${esc(UI.messageLabel)}<textarea id="c-msg" name="msg" maxlength="3000" placeholder="${esc(hint)}"></textarea></label>
   ${

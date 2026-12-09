@@ -514,7 +514,8 @@
             topic: value("topic") || undefined,
             message: value("msg") || undefined,
             page: location.pathname,
-            website: value("website") || undefined,
+            // Sent as "website"; named otherwise in the page so no browser fills it in by itself.
+            website: value("keep-empty") || undefined,
           }),
         });
         code = response.status;
