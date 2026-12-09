@@ -16,6 +16,7 @@ import {
   POLICIES,
   DESIGN,
   SHOP,
+  PREMIUM,
 } from "../src/config.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -42,6 +43,7 @@ const routeFile = (route) =>
   route.endsWith("/") ? `${route.slice(1)}index.html` : route.slice(1);
 const routes = [
   "/",
+  "/services/",
   ...CATEGORIES.map((c) => `/${c.slug}/`),
   "/contact/",
   "/shop/",
@@ -226,6 +228,7 @@ const pages = new Map();
 const allowedMessages = new Set([
   UI.generalEnquiry,
   DESIGN.projectMessage,
+  PREMIUM.home.ctaMessage,
   SHOP.bundleMessage,
   ...SHOP.services.map((s) => s.wa),
   ...[

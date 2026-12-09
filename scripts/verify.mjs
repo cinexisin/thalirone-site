@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { SITE, CATEGORIES, UI, DESIGN } from "../src/config.mjs";
+import { SITE, CATEGORIES, UI, DESIGN, PREMIUM } from "../src/config.mjs";
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const read = (p) => readFile(join(root, p), "utf8");
 const git = (...args) => execFileSync("git", args, { cwd: root });
@@ -52,6 +52,7 @@ const paths = [
 const allowedMessages = new Set([
   UI.generalEnquiry,
   DESIGN.projectMessage,
+  PREMIUM.home.ctaMessage,
   ...CATEGORIES.map((c) => c.cta.wa),
 ]);
 let waCount = 0;
