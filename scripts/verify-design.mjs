@@ -17,6 +17,7 @@ import {
   DESIGN,
   SHOP,
   PREMIUM,
+  FORMS,
 } from "../src/config.mjs";
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
@@ -503,13 +504,39 @@ checks.push(
 let clientGzipBytes = 0,
   cssGzipBytes = 0;
 for (const path of clientFiles) {
-  const js = await readFile(path, "utf8");
-  clientGzipBytes += gzipSync(js).length;
+  const source = await readFile(path, "utf8");
+  clientGzipBytes += gzipSync(source).length;
+  // One network call is meant: the enquiry form posts to the address in the
+  // form's own data-endpoint (FORMS in src/config.mjs), and nowhere else.
+  // That one call is taken out before the check, so a second fetch, or a
+  // fetch to anything but the form's address, still fails here.
+  const enquiryPost = "fetch(d.endpoint, {";
+  const js =
+    FORMS?.enabled && source.split(enquiryPost).length === 2
+      ? source.replace(enquiryPost, "")
+      : source;
   assert.ok(
     !/\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\s*\(|\bimport\s*\(|document\.cookie\s*=/.test(
       js,
     ),
     `Unexpected client network/storage behavior: ${relative(root, path)}`,
+  );
+}
+if (FORMS?.enabled) {
+  // The only address a page may post to is the one the owner approved.
+  const endpoints = new Set();
+  for (const [, page] of pages)
+    for (const m of page.html.matchAll(/data-endpoint="([^"]*)"/g))
+      endpoints.add(m[1]);
+  assert.deepEqual(
+    [...endpoints],
+    [FORMS.endpoint],
+    "The enquiry form posts somewhere other than FORMS.endpoint",
+  );
+  assert.match(
+    FORMS.endpoint,
+    /^https:\/\/api\.ekanicrm\.com\/v1\/public\/website-enquiry\/thalir$/,
+    "FORMS.endpoint is not the Thalir enquiry address of our own CRM",
   );
 }
 assert.ok(
