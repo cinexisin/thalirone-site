@@ -24,7 +24,6 @@ const photo = (name, label, { layout = "card", eager = false } = {}) => {
     <picture><source type="image/avif" srcset="${srcset("avif")}" sizes="${sizes[layout]}">
     <img src="/assets/media/${name}-concept-768.webp" srcset="${srcset("webp")}" sizes="${sizes[layout]}" alt="${esc(label)}" width="1536" height="1024" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></picture>
     ${layout === "wide" ? '<span class="photo-light room-light" aria-hidden="true"></span>' : ""}
-    <span class="photo-credit">${esc(ART_COPY.concept)}</span>
   </div>`;
 };
 export const livingScene = (label = ART_COPY.homeAlt, options) =>
