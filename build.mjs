@@ -25,7 +25,6 @@ import {
   SHOP,
   PAYMENT,
   PREMIUM,
-  ART_COPY,
   DRAWING,
   FORMS,
 } from "./src/config.mjs";
@@ -158,7 +157,6 @@ function luxHero(h, u) {
     <div class="lux-media demo-room">${livingScene(undefined, { layout: "stage", eager: true })}</div>
     <div class="lux-glow" aria-hidden="true"></div>
     <div class="lux-shade" aria-hidden="true"></div>
-    <span class="scene-credit">${esc(ART_COPY.concept)}</span>
     <div class="wrap lux-grid">
       <div class="lux-copy"><span class="eyebrow">${esc(h.eyebrow)}</span><h1>${esc(h.h1[0])} <br><em>${esc(h.h1[1])}</em></h1><p class="lede">${esc(h.lede)}</p><div class="btns">${waBtn(h.ctaMessage, h.cta, "gold")}</div><p class="cta-note">${esc(h.ctaNote)}</p></div>
       <div class="lux-side">
@@ -215,7 +213,6 @@ function cinemaEpic(h, sh, revival, revivalFrom, { explore = true } = {}) {
   return `<section class="cinema-epic" aria-labelledby="cin-h">
     <div class="cinema-epic-media">${cinemaScene(undefined, { layout: "stage" })}</div>
     <div class="cinema-epic-shade" aria-hidden="true"></div>
-    <span class="scene-credit">${esc(ART_COPY.concept)}</span>
     <div class="wrap cinema-epic-grid">
       <div class="copy"><span class="eyebrow">${esc(h.cinemaEyebrow)}</span><h2 id="cin-h">${esc(cin.title)}</h2><p>${esc(cin.body)}</p><ul class="ticks">${cin.points.map((x) => `<li>${ICONS.check}<span>${esc(x)}</span></li>`).join("")}</ul>
         <div class="benefit-links">${explore ? `<a class="link-arrow" href="${catUrl(sh)}">${esc(h.cinemaExplore)} ${ICONS.arrow}</a>` : ""}${cin.link ? `<a class="link-arrow" href="${cin.link[0]}">${esc(cin.link[1])} ${ICONS.arrow}</a>` : ""}${revival && Number.isFinite(revivalFrom) ? `<a class="link-arrow" href="/services/#${revival.slug}">${esc(h.revivalFrom)} ${inr(revivalFrom)} ${ICONS.arrow}</a>` : ""}</div>
@@ -724,7 +721,7 @@ function svcHero(c) {
   else
     aside = `<div class="svc-card svc-glance"><span class="eyebrow">${esc(PREMIUM.services.whatYouGet)}</span><ul class="ticks">${c.card.bullets.map((x) => `<li>${ICONS.check}<span>${esc(x)}</span></li>`).join("")}</ul></div>`;
   return `<section class="lux-hero svc-hero svc-hero-${esc(c.slug)}"><div class="lux-frame svc-frame${photo ? "" : " svc-frame-plain"}">
-    ${photo ? `<div class="lux-media">${photo(undefined, { layout: "stage", eager: true })}</div><div class="lux-glow" aria-hidden="true"></div><div class="lux-shade" aria-hidden="true"></div><span class="scene-credit">${esc(ART_COPY.concept)}</span>` : '<div class="svc-ground" aria-hidden="true"></div>'}
+    ${photo ? `<div class="lux-media">${photo(undefined, { layout: "stage", eager: true })}</div><div class="lux-glow" aria-hidden="true"></div><div class="lux-shade" aria-hidden="true"></div>` : '<div class="svc-ground" aria-hidden="true"></div>'}
     <div class="wrap lux-grid">
       <div class="lux-copy"><span class="eyebrow">${esc(p.eyebrow)}</span><h1>${esc(words.slice(0, n).join(" "))} <br><em>${esc(words.slice(n).join(" "))}</em></h1><p class="lede">${esc(p.lede)}</p>
         <div class="btns">${waBtn(c.cta.wa, c.cta.label, "gold")}${p.pricingUrl ? `<a class="btn ghost" href="${p.pricingUrl}" target="_blank" rel="noopener">${esc(COPY.seePricing)}</a>` : ""}</div>

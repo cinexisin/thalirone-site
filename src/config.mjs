@@ -1369,6 +1369,8 @@ export const DRAWING = {
 
 // The owner requested natural photographic imagery on 24 September 2026.
 // These are generated concepts, never customers or completed project evidence.
+// Owner decision, 25 December 2026: the photographs carry no visible label.
+// They stay ambient: never captioned or described as Thalir's own work.
 export const ART_COPY = {
   homeAlt:
     "AI-generated concept: a couple using a phone together in a naturally lit living room",
@@ -1376,7 +1378,6 @@ export const ART_COPY = {
     "AI-generated concept: two people watching a film in a home cinema",
   businessAlt:
     "AI-generated concept: two business owners working with a phone and laptop",
-  concept: "AI-generated concept",
 };
 
 // Presentation copy for the architectural design refresh. Claims are scoped to
@@ -1576,7 +1577,7 @@ export const PREMIUM = {
       title: "A Bengaluru team that programs what it installs.",
       body: [
         "We design and program KNX systems ourselves in ETS6, we measure cinema rooms with REW before we tune them, and we build our own business software, EKANI. So when you ask how something works, you are talking to the people who made it work.",
-        "Every project starts with a site survey and a written quote, and any photograph on this site that is an AI-generated concept is labelled as one.",
+        "Every project starts with a site survey and a written quote.",
       ],
       statement: ["We would rather tell you what is practical", "than sell you what is not."],
       link: "Read our story",
@@ -1658,7 +1659,7 @@ export const PREMIUM = {
       ["check", "Everything in writing", "Scope, devices and timeline in writing before any work starts."],
       ["pin", "Charges agreed first", "For sites outside Bengaluru, any travel charges are agreed with you before the visit."],
       ["globe", "Open standards", "KNX devices from many manufacturers share one bus, so your home isn't locked to a single brand."],
-      ["bulb", "Honest pictures", "Any photograph on this site that is an AI-generated concept is labelled as one. Example chats and plans are marked as examples."],
+      ["bulb", "Honest pictures", "The photographs on this site are there for atmosphere. They do not show our customers or our completed projects. Example chats and plans are marked as examples."],
       ["shield", "No tracking on this site", "thalirone.com doesn't use cookies, analytics or advertising trackers."],
     ],
     workEyebrow: "How it works",

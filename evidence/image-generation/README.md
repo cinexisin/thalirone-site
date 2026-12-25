@@ -4,6 +4,8 @@ The owner's latest direction on 24 September 2026 was: “i want natural looking
 
 The built-in `image_gen` tool produced these three fictional photographic concepts. They do not depict actual customers, employees or completed Thalir projects. No testimonial or product screenshot is implied. Every placement visibly says **AI-generated concept**, and image alt text repeats that provenance.
 
+**Update, 25 December 2026.** At the owner's request the visible "AI-generated concept" labels were removed from every placement. Nothing else about the images changed: the files, their origin and the prompts recorded here are the same, the alt text still begins "AI-generated concept", and the images still do not depict customers, employees or completed Thalir projects. The About page says so in words.
+
 - `home-concept.png`: a couple using a phone in a naturally lit living room.
 - `cinema-concept.png`: two people watching a film in a private cinema.
 - `business-concept.png`: two people working with a phone and laptop.

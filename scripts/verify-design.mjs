@@ -387,11 +387,18 @@ for (const route of routes) {
       oldVisible.includes(match[0]),
       `${route}: new trust claim requires substantiation: ${match[0]}`,
     );
-  if (html.includes("/assets/media/") && /-concept-\d+\./.test(html))
-    assert.ok(
-      visible.includes("AI-generated concept"),
-      `${route}: concept imagery must remain visibly labelled`,
-    );
+  // Owner decision, 25 December 2026: the photographs carry no visible label.
+  // They stay ambient imagery, described in their alternative text.
+  assert.ok(
+    !/AI-generated concept/i.test(visible),
+    `${route}: the photograph label was removed on the owner's instruction`,
+  );
+  for (const tag of tags)
+    if (tag.tag === "img" && /-concept-\d+\./.test(tag.src || ""))
+      assert.ok(
+        (tag.alt || "").trim(),
+        `${route}: a photograph needs alternative text`,
+      );
   for (const tag of tags) {
     assert.ok(
       !["iframe", "object", "embed"].includes(tag.tag),
